@@ -344,8 +344,11 @@ def get_retrieval_time(file_path: str) -> pd.Timestamp:
         elif file_path.endswith(".nc"):
             with xarray.open_dataset(file_path) as dataset:
                 recorded = dataset.attrs.get(RETRIEVED_KEY)
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as error:
+        logging.debug(
+            f"The retrieval time of {file_path} cannot be read ({error}), "
+            "so the time of its last modification is used."
+        )
     if recorded:
         return pd.Timestamp(recorded)
     return pd.Timestamp(os.path.getmtime(file_path), unit="s")
