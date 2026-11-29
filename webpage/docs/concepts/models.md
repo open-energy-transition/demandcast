@@ -83,7 +83,7 @@ The calendar features describe the *start* of each hour in local time: the hour 
 - India and its states count only the six holidays on which their demand drops: Republic Day, Independence Day, Mahatma Gandhi's Birthday, Holi, Diwali and Dussehra.
 - The package has the dates of Holi, Diwali and Dussehra, which follow the Hindu lunisolar calendar, only for the years of its tables: 2001 to 2035 in version 0.107. Other years, such as forecasts from 2036, have only the other three, and the log lists the missing holidays and years.
 
-The weekend indicator comes from the same package, when the temperature is extracted: the weekend days of the entity's country, or of its state if it has its own calendar, on each date, since some countries changed them, such as the United Arab Emirates in 2022. A country that the package does not know has Saturday and Sunday.
+The weekend indicator comes from the same package, when the temperature is extracted: the weekend days of the entity's country, or of its state if it has its own calendar, on each date, since some countries changed them, such as the United Arab Emirates in 2022. The package gets the weekend of a few countries wrong, so `WEEKEND_PERIODS` in `utils/public_holidays.py` replaces it for them: Nepal (Saturday only, except from 15 May to 14 June 2022 and since 6 April 2026), Algeria (Thursday and Friday until 13 August 2009), the United Arab Emirates and Bahrain (Thursday and Friday until 31 August 2006), Libya (Friday only before 2006) and Somalia (Friday). A country that the package does not know has Saturday and Sunday.
 
 `Population` is not a feature: it is a scaling variable, used only to convert the predictions to MW.
 

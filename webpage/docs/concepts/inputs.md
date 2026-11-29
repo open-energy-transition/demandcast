@@ -267,7 +267,7 @@ A file holds the hours that start in its local year; the local hour, weekday, mo
 |---|---|
 | `Time (UTC)` (index) | End of the hour, UTC without time zone |
 | `Local hour of the day` | Local hour of the start of the hour, 0 to 23 |
-| `Local weekend indicator` | 1 if the hour starts on a weekend day of the entity, else 0. The weekend days come from the `holidays` package, for the date: Friday and Saturday in Saudi Arabia since 2013, Friday in Iran, Saturday and Sunday in most countries and in those the package does not know |
+| `Local weekend indicator` | 1 if the hour starts on a weekend day of the entity, else 0. The weekend days come from the `holidays` package, for the date: Friday and Saturday in Saudi Arabia since 2013, Friday in Iran, Saturday and Sunday in most countries and in those the package does not know. `WEEKEND_PERIODS` in `utils/public_holidays.py` corrects the countries that the package gets wrong, such as Nepal (Saturday) |
 | `Local month of the year` | Local month, 1 to 12 |
 | `Local year` | Local year |
 | `Temperature - Top 1 (K)` | Temperature of the most populous cell |

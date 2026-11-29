@@ -169,6 +169,39 @@ def test_weekend_of_the_country_in_local_time():
     ).tolist() == [0, 1]
 
 
+@pytest.mark.parametrize(
+    ("code", "thursday", "weekend"),
+    [
+        ("NPL", "2021-06-10", [0, 0, 1, 0]),
+        ("NPL", "2022-06-02", [0, 0, 1, 1]),
+        ("NPL", "2022-06-16", [0, 0, 1, 0]),
+        ("NPL", "2026-06-11", [0, 0, 1, 1]),
+        ("DZA_RIN", "2009-08-06", [1, 1, 0, 0]),
+        ("DZA_RIN", "2009-08-20", [0, 1, 1, 0]),
+        ("BHR", "2005-06-09", [1, 1, 0, 0]),
+        ("BHR", "2007-06-07", [0, 1, 1, 0]),
+        ("ARE", "2005-06-09", [1, 1, 0, 0]),
+        ("LBY", "2005-06-09", [0, 1, 0, 0]),
+        ("LBY", "2007-06-07", [0, 1, 1, 0]),
+        ("SOM", "2024-06-06", [0, 1, 0, 0]),
+    ],
+)
+def test_weekend_periods(code, thursday, weekend):
+    """
+    Test the weekends that replace those of the package.
+
+    The days are a Thursday to Sunday at noon in UTC, which is the same
+    local day in each country. A subdivision has the periods of its
+    country.
+    """
+    times = pd.Series(pd.date_range(f"{thursday} 12:00", periods=4, freq="D"))
+
+    assert (
+        utils.public_holidays.get_weekend_indicator(times, code).tolist()
+        == weekend
+    )
+
+
 def test_weekend_of_a_country_without_holidays(monkeypatch):
     """
     Test that a country that the package does not know has a weekend.

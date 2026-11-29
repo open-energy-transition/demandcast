@@ -9,8 +9,9 @@ Description:
     which the demand drops as on a Sunday, which their hour, weekend
     and month features cannot tell. The weekend days are those of the
     country, such as Friday and Saturday in Saudi Arabia since 2013,
-    and Saturday and Sunday in a country that the package does not
-    know.
+    or of WEEKEND_PERIODS for the few countries whose weekend the
+    package gets wrong, and Saturday and Sunday in a country that the
+    package does not know.
 
     India and its states have only the holidays in SELECTED_HOLIDAYS.
     From 2017 to 2025, the weekday demand of its states dropped by a
@@ -42,6 +43,47 @@ LANGUAGE = "en_US"
 # The weekend days of a country that the holidays package does not
 # know, Saturday and Sunday, as numbers of datetime.date.weekday.
 DEFAULT_WEEKEND = frozenset({5, 6})
+
+THURSDAY, FRIDAY, SATURDAY, SUNDAY = 3, 4, 5, 6
+
+# The weekend days of the countries whose weekend the holidays package
+# gets wrong, by their ISO alpha-3 code: the periods from their first
+# day, the first one from the start, as numbers of
+# datetime.date.weekday. They replace the weekend of the package for
+# the country and its subdivisions.
+WEEKEND_PERIODS: dict[str, tuple[tuple[dt.date, frozenset[int]], ...]] = {
+    # The UAE and Bahrain moved from Thursday and Friday on 1 September
+    # 2006, and the UAE to Saturday and Sunday on 1 January 2022.
+    "ARE": (
+        (dt.date.min, frozenset({THURSDAY, FRIDAY})),
+        (dt.date(2006, 9, 1), frozenset({FRIDAY, SATURDAY})),
+        (dt.date(2022, 1, 1), frozenset({SATURDAY, SUNDAY})),
+    ),
+    "BHR": (
+        (dt.date.min, frozenset({THURSDAY, FRIDAY})),
+        (dt.date(2006, 9, 1), frozenset({FRIDAY, SATURDAY})),
+    ),
+    # Algeria moved from Thursday and Friday on 14 August 2009.
+    "DZA": (
+        (dt.date.min, frozenset({THURSDAY, FRIDAY})),
+        (dt.date(2009, 8, 14), frozenset({FRIDAY, SATURDAY})),
+    ),
+    # Libya added Saturday to Friday in 2006, in a month that is not
+    # known: the change is taken at the start of the year.
+    "LBY": (
+        (dt.date.min, frozenset({FRIDAY})),
+        (dt.date(2006, 1, 1), frozenset({FRIDAY, SATURDAY})),
+    ),
+    # Nepal rests on Saturday, and also on Sunday from 15 May to 14
+    # June 2022 and since 6 April 2026, to save fuel.
+    "NPL": (
+        (dt.date.min, frozenset({SATURDAY})),
+        (dt.date(2022, 5, 15), frozenset({SATURDAY, SUNDAY})),
+        (dt.date(2022, 6, 15), frozenset({SATURDAY})),
+        (dt.date(2026, 4, 6), frozenset({SATURDAY, SUNDAY})),
+    ),
+    "SOM": ((dt.date.min, frozenset({FRIDAY})),),
+}
 
 # The only public holidays of some countries, by their ISO alpha-3
 # code, as the holidays package names them in the national calendar,
@@ -252,6 +294,40 @@ def get_holiday_indicator(times: pd.Series, code: str) -> np.ndarray:
     )
 
 
+def _is_weekend(
+    day: dt.date,
+    periods: tuple[tuple[dt.date, frozenset[int]], ...] | None,
+    calendar: holidays.HolidayBase | None,
+) -> bool:
+    """
+    Tell whether a day is a weekend day.
+
+    Parameters
+    ----------
+    day : datetime.date
+        The local day.
+    periods : tuple[tuple[datetime.date, frozenset[int]], ...] | None
+        The periods of the weekend of the country in WEEKEND_PERIODS,
+        if it has them.
+    calendar : holidays.HolidayBase | None
+        The calendar of the code, used without periods, or None if the
+        package does not know the country.
+
+    Returns
+    -------
+    bool
+        Whether the day is in the weekend of the last period that starts
+        on or before it, or else of the calendar, or else in
+        DEFAULT_WEEKEND.
+    """
+    if periods:
+        weekend = [days for start, days in periods if start <= day][-1]
+        return day.weekday() in weekend
+    if calendar is None:
+        return day.weekday() in DEFAULT_WEEKEND
+    return bool(calendar.is_weekend(day))
+
+
 def get_weekend_indicator(times: pd.Series, code: str) -> np.ndarray:
     """
     Tell which hours are on a weekend day of a code.
@@ -276,19 +352,16 @@ def get_weekend_indicator(times: pd.Series, code: str) -> np.ndarray:
     countries changed them, such as the United Arab Emirates from
     Friday and Saturday to Saturday and Sunday in 2022. A subdivision
     with its own calendar has its own weekend, such as the states of
-    Malaysia whose weekend is Friday and Saturday. A country that the
-    package does not know has DEFAULT_WEEKEND.
+    Malaysia whose weekend is Friday and Saturday. The countries of
+    WEEKEND_PERIODS, whose weekend the package gets wrong, have the
+    weekend of their periods instead, and a country that the package
+    does not know has DEFAULT_WEEKEND.
     """
-    calendar = get_holiday_calendar(code)
+    periods = WEEKEND_PERIODS.get(code.partition("_")[0])
+    calendar = None if periods else get_holiday_calendar(code)
     days = _get_local_days(times, code)
     weekend_days: set[dt.date] = {
-        day
-        for day in pd.unique(days)
-        if (
-            day.weekday() in DEFAULT_WEEKEND
-            if calendar is None
-            else calendar.is_weekend(day)
-        )
+        day for day in pd.unique(days) if _is_weekend(day, periods, calendar)
     }
     return np.fromiter(
         (day in weekend_days for day in days), dtype=int, count=len(days)
