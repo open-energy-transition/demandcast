@@ -111,9 +111,10 @@ demandcast/                          # the repository
 | `figures.py` | Saves figures atomically (`save_figure`), quick plots of a shape or grid |
 | `files.py` | Writes files atomically (`writing`) |
 | `geospatial.py` | Grids: coordinates, coarsening, density to count, cell weights and totals in a shape |
+| `lunar_calendars.py` | Easter, the tabular Islamic calendar, and the Hindu lunisolar and solar calendars from the positions of the Sun and the Moon |
 | `manifest.py` | Writes and checks the [manifests](data-folder.md#manifests) |
 | `paths.py` | Every path of the code folder and the data folder |
-| `public_holidays.py` | The hours on a public holiday of a code |
+| `public_holidays.py` | The hours on a public holiday of a code, with the holidays that the `holidays` package lacks in some years |
 | `raw_data.py` | Keeps the raw responses of the data sources, and replays them offline |
 | `relations.py` | Related entities, from `checks/related_entities.csv` and `config/related_entities.yaml` |
 | `scenarios.py` | The years, scenarios and climate models that a retrieval downloads |
