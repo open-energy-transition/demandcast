@@ -99,7 +99,7 @@ A source fails if the download or the parsing raises an error, if it has not ans
 | Values are not numbers | A changed file format | Any non-numeric value |
 | Times have no time zone | A changed time format | Any |
 | No values | An empty file | 0 values after cleaning |
-| Negative values | Wrong values | Any value below 0 |
+| Negative values | Wrong values, such as a changed unit or sign | Any value below 0 in the year before the latest value (a source sampled with all its data keeps old wrong values that the cleaning removes) |
 | Time step too long | Daily or monthly data instead of hourly | Most common step over one hour |
 | Data too old | A website that stopped publishing | Latest value older than `maximum_age_days`, for a source whose `end_date` is `today` |
 | Data after the end date | An out-of-date YAML file | Values more than 7 days after `end_date` (yearly files often include the first hours of the next year) |

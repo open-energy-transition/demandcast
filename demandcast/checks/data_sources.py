@@ -45,6 +45,12 @@ REQUESTS_TO_TRY = 3
 # reported: files of a year often include the first hours of the next.
 DAYS_AFTER_END_DATE = 7
 
+# The days before the latest value in which negative values are
+# reported. A changed format, unit or sign makes the latest values
+# wrong too, while an old wrong value stays in the history of a source
+# that publishes all its data at once, and the cleaning removes it.
+DAYS_OF_NEGATIVE_VALUES = 365
+
 # The name of the files of the report, without extension.
 REPORT_NAME = "data_sources_report"
 
@@ -209,9 +215,15 @@ def _check_sample(
     result.first_time = f"{first_time:%Y-%m-%d %H:%M}"
     result.last_time = f"{last_time:%Y-%m-%d %H:%M}"
 
-    negative_values = int((time_series < 0).sum())
+    recent_values = time_series[
+        time_series.index
+        > last_time - pd.Timedelta(days=DAYS_OF_NEGATIVE_VALUES)
+    ]
+    negative_values = int((recent_values < 0).sum())
     if negative_values > 0:
-        result.messages.append(f"{negative_values} values are negative.")
+        result.messages.append(
+            f"{negative_values} values of the last year are negative."
+        )
 
     time_steps = time_series.index.to_series().diff().value_counts()
     if len(time_steps) > 0 and time_steps.index[0] > pd.Timedelta(hours=1):

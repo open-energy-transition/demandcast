@@ -121,7 +121,7 @@ def test_check_data_source(ons_downloads):
         ),
         (
             _hourly_demand("2025-12-31 00:00") - 102,
-            "2 values are negative.",
+            "2 values of the last year are negative.",
         ),
         (
             _hourly_demand("2025-12-31 00:00").iloc[::24],
@@ -145,6 +145,35 @@ def test_check_data_source_with_a_problem(ons_downloads, time_series, problem):
     assert result.status == "failed"
     assert result.messages == [problem]
     assert result.request == "2025"
+
+
+def test_check_data_source_with_old_negative_values(ons_downloads):
+    """Test that only the negative values of the last year fail."""
+    time_series = _hourly_demand("2025-12-31 00:00", periods=24 * 400)
+    # The first values are more than a year before the last one, and
+    # the value at exactly a year before it is not counted.
+    old_times = time_series.index[:10].append(
+        pd.DatetimeIndex(["2024-12-31 00:00"], tz="UTC")
+    )
+    ons_downloads[2025] = time_series.mask(
+        time_series.index.isin(old_times), -2.0
+    )
+
+    result = checks.data_sources.check_data_source("ons", 60)
+
+    assert result.status == "passed"
+
+    recent_times = pd.DatetimeIndex(
+        ["2024-12-31 01:00", "2025-12-30 00:00"], tz="UTC"
+    )
+    ons_downloads[2025] = time_series.mask(
+        time_series.index.isin(old_times.append(recent_times)), -2.0
+    )
+
+    result = checks.data_sources.check_data_source("ons", 60)
+
+    assert result.status == "failed"
+    assert result.messages == ["2 values of the last year are negative."]
 
 
 def test_check_data_source_with_a_later_publication(ons_downloads):
