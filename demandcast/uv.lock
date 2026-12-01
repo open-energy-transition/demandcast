@@ -1124,7 +1124,7 @@ wheels = [
 
 [[package]]
 name = "entsoe-py"
-version = "0.8.1"
+version = "1.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -1132,9 +1132,9 @@ dependencies = [
     { name = "pytz" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f3/eb/3d96cdfe7efa1f5d152c3f05730bc378457ea20bf3dbcb3cf1db9b4a2583/entsoe_py-0.8.1.tar.gz", hash = "sha256:4c956fc655f7c0c93941ac8577816bc45a31b42d587772b3efceb3fd705cbf84", size = 1600214, upload-time = "2026-09-04T12:59:25.515Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9e/2e/d74fa2e483aa425161026fb3dfdab8367e1a99d90c4fc72cecfd9d0c9e21/entsoe_py-1.0.0.tar.gz", hash = "sha256:5358851db11985f68123e73ebcdbab82a417eff4a1732a109a9c8b1298d533ac", size = 1626543, upload-time = "2026-11-17T09:58:15.447Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/22/01/ea300895919ea436ca1e3597abbf0e3d5b1f5e331d4b4e50219c6afc4874/entsoe_py-0.8.1-py3-none-any.whl", hash = "sha256:febd5f7f60a9461a4746e52f4b431a8e8efed8b6e57d93efe16dbeab568bc208", size = 1621609, upload-time = "2026-09-04T12:59:23.837Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/5c/b015ae862a3d3c659732af8302bcab5e392e9063709c27fe176be0ef270d/entsoe_py-1.0.0-py3-none-any.whl", hash = "sha256:24c497f9a33a7199c6178e90bde0d9f320490e6300dbf21617689edbb11d166e", size = 1623770, upload-time = "2026-11-17T09:58:13.591Z" },
 ]
 
 [[package]]
