@@ -1,6 +1,7 @@
 # Dependabot keeps dependencies up to date: security fixes as soon as an
-# advisory is published, and monthly version updates (minor and patch
-# grouped, majors separate, after a 7-day cooldown).
+# advisory is published, and monthly version updates (type stubs in one
+# group, other minor and patch updates in another, other majors separate,
+# after a 7-day cooldown).
 
 version: 2
 updates:
@@ -20,6 +21,12 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+      # Type stubs change only the fourth part of their version, such as
+      # 6.0.12.20261122, which Dependabot does not count as a patch update.
+      type-stubs:
+        applies-to: version-updates
+        patterns:
+          - "types-*"
       minor-and-patch:
         applies-to: version-updates
         update-types:
