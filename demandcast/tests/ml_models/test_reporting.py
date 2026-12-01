@@ -138,7 +138,7 @@ def test_describe_entities_without_load():
     )
 
     assert "Seen in training" not in description
-    assert pd.isna(description.loc[0, "Mean load (MW)"])
+    assert description.isna().loc[0, "Mean load (MW)"]
     assert description.loc[0, ["Size class", "Data source"]].isna().all()
 
 
@@ -258,4 +258,4 @@ def test_summarize_without_energy():
 
     summary = ml_models.reporting.summarize(results, "Testing")
 
-    assert pd.isna(summary.loc[0, "Pooled WAPE"])
+    assert summary.isna().loc[0, "Pooled WAPE"]

@@ -90,4 +90,4 @@ def test_download_gdp_ppp_per_capita(monkeypatch):
     assert data.loc["FRA"].to_dict() == {2020: 45000.0, 2021: 46000.5}
     assert data.loc["XKX"].to_dict() == {2020: 5000.0, 2021: 5100.0}
     assert data.loc["PSE", 2021] == 4000.0
-    assert pd.isna(data.loc["PSE", 2020])
+    assert data.isna().loc["PSE", 2020]
