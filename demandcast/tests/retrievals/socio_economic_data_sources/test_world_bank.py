@@ -13,7 +13,6 @@ Description:
 import pathlib
 import zipfile
 
-import pandas as pd
 import pytest
 import requests
 
@@ -103,7 +102,7 @@ def test_download(fake_downloads, tmp_path, variable, indicator):
     assert data.columns.name == "Year"
     assert (data.dtypes == "float64").all()
     assert data.loc["CHL", 2019] == 10.0
-    assert pd.isna(data.loc["CHL", 2020])
+    assert data.isna().loc["CHL", 2020]
     assert data.loc["CHL", 2021] == 12.5
     assert data.loc["JPN"].to_dict() == {2019: 20.0, 2020: 21.0, 2021: 22.0}
     assert [request[1] for request in fake_downloads.requests] == [
