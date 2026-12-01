@@ -238,7 +238,8 @@ def test_gdp_ppp_per_capita_is_kept_in_the_data_folder(monkeypatch):
     second = iiasa.read("gdp_ppp_per_capita")
 
     assert calculated == [1]
-    assert first.loc["FRA", "2030"] == second.loc["FRA", "2030"] == 50000.0
+    assert first.loc["FRA", "2030"] == 50000.0
+    assert second.loc["FRA", "2030"] == 50000.0
     assert exists(
         os.path.join(
             utils.paths.get_indicator_folder("gdp_ppp_per_capita"),

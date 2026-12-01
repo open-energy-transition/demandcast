@@ -10,7 +10,6 @@ Description:
 
 import json
 
-import pandas as pd
 import pytest
 
 from retrievals.socio_economic_data_sources import ember
@@ -71,7 +70,7 @@ def test_download_electricity_demand_per_capita(
     assert (demand.dtypes == "float64").all()
     assert demand.loc["FRA"].to_dict() == {2020: 7000.0, 2021: 7100.5}
     assert demand.loc["DEU", 2021] == 6700.0
-    assert pd.isna(demand.loc["DEU", 2020])
+    assert demand.isna().loc["DEU", 2020]
 
 
 def test_download_without_a_key(fake_downloads, monkeypatch):
