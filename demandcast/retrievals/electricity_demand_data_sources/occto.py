@@ -116,9 +116,12 @@ class _FormFields(HTMLParser):
                 self.fields.append((name, attributes.get("value", "")))
         elif tag == "select" and name:
             self._select = [name]
-        elif tag == "option" and self._select is not None:
-            if len(self._select) == 1 or "selected" in attributes:
-                self._select[1:] = [attributes.get("value", "")]
+        elif (
+            tag == "option"
+            and self._select is not None
+            and (len(self._select) == 1 or "selected" in attributes)
+        ):
+            self._select[1:] = [attributes.get("value", "")]
 
     def handle_endtag(self, tag: str) -> None:
         """
