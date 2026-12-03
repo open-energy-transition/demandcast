@@ -1,0 +1,25 @@
+# The five regions of the National Electricity Market (NEM) of
+# Australia, the places of the example (see run.py). AEMO publishes
+# their electricity demand under terms that allow sharing it.
+
+entities:
+  - country_name: Australia
+    country_code: AUS
+    subdivision_name: New South Wales
+    subdivision_code: NSW
+  - country_name: Australia
+    country_code: AUS
+    subdivision_name: Queensland region of the NEM
+    subdivision_code: QLD1
+  - country_name: Australia
+    country_code: AUS
+    subdivision_name: Victoria
+    subdivision_code: VIC
+  - country_name: Australia
+    country_code: AUS
+    subdivision_name: South Australia region of the NEM
+    subdivision_code: SA1
+  - country_name: Australia
+    country_code: AUS
+    subdivision_name: Tasmania
+    subdivision_code: TAS

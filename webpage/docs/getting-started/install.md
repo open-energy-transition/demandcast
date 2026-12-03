@@ -53,7 +53,7 @@ uv run --with jupyter jupyter lab
 
 ## 3. Add your API keys
 
-Some data sources require you to register and use a personal key. DemandCast reads the keys from a file named `.env` in the `demandcast/` folder. Create it and add only the keys you need, one per line, without quotes:
+Some data sources require you to register and use a personal key. You need them only to retrieve data: [Your first forecast](first-forecast.md) runs without them. DemandCast reads the keys from a file named `.env` in the `demandcast/` folder. Create it and add only the keys you need, one per line, without quotes:
 
 ```bash
 CDS_API_KEY=<your_key>
@@ -105,4 +105,4 @@ The [Data folder](../reference/data-folder.md) page describes everything inside 
 
 ## Next step
 
-Follow [Your first forecast](first-forecast.md) to retrieve data, train a model and forecast a year of hourly demand.
+Follow [Your first forecast](first-forecast.md) to train a model and forecast a year of hourly demand, on data that comes with the code. It needs no API key.

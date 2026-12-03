@@ -1,0 +1,13 @@
+# Configuration of assemble.py for the forecasting data of the example:
+# the inputs of the five regions in 2024, without their electricity
+# demand (see run.py).
+
+target_use: forecasting
+file: example/codes.yaml
+start_year: 2024
+end_year: 2024
+scenario_for_annual_electricity_demand_per_capita:
+scenario_for_gdp_ppp_per_capita:
+scenario_for_population:
+scenario_for_temperature:
+climate_model_for_temperature:

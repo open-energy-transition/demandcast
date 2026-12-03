@@ -33,7 +33,7 @@ HIGHER_LEVELS = {
     "sync",
     "publish",
     "publishing",
-    "benchmark",
+    "example",
 }
 
 

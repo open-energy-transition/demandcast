@@ -1,0 +1,6 @@
+# Configuration of validate.py for the example (see run.py): the latest
+# model, tested on the year that its training kept aside, 2024.
+
+used_validation_set:
+model_path:
+data_path:

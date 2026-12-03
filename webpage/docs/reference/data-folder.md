@@ -172,7 +172,7 @@ Each run writes its messages (level INFO and above) to a new file, `logs/<proces
 | `plot.py`, `check.py` | `plotting`, `checks` |
 | `sync.py` | `sync_upload` or `sync_download` |
 | `publish.py` | `publication` |
-| `benchmark/run.py` | `benchmark` (also printed to the terminal) |
+| `example/run.py`, `example/update_data.py` | `example`, `example_update` (also printed to the terminal) |
 
 `sync.py` does not copy `logs/` by default (its `excluded_folders` setting).
 

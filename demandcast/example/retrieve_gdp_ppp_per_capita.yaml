@@ -1,0 +1,13 @@
+# Configuration of retrieve.py for the GDP PPP per capita of the
+# example (see update_data.py).
+
+variable: gdp_ppp_per_capita
+electricity_data_source:
+code:
+file: example/codes.yaml
+year:
+start_year:
+end_year:
+scenario:
+weather_variable:
+climate_model:

@@ -1,0 +1,13 @@
+# Configuration of retrieve.py for the temperature of the example,
+# from 2019 to 2024 (see update_data.py).
+
+variable: temperature
+electricity_data_source:
+code:
+file: example/codes.yaml
+year:
+start_year: 2019
+end_year: 2024
+scenario:
+weather_variable:
+climate_model:

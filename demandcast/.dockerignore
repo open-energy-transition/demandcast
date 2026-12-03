@@ -1,9 +1,11 @@
 # Files kept out of the Docker image: data, secrets, caches, and the tests,
-# which the image does not need.
+# which the image does not need. The data of the example stays in it, so
+# that the example runs in the image.
 tests/
 
 data/*
 *.parquet
+!example/data/**/*.parquet
 
 __pycache__/
 *.py[cod]

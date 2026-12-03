@@ -36,7 +36,7 @@ Four more scripts support these steps:
 | `check.py` | Checks which inputs each place has, tests the data sources over the network, reports the quality flags of the demand, and finds overlapping places | [Run checks](../guides/check.md) |
 | `sync.py` | Copies the data folder to or from a private cloud bucket, to share it with your team | [Share the data folder](../guides/sync.md) |
 | `publish.py` | Uploads a release (model, settings and forecasts) to Zenodo | [Publish a release](../guides/publish.md) |
-| `python -m benchmark.run` | Retrieves and assembles the data of the benchmark of the models | [Models](models.md#benchmark) |
+| `python -m example.run` | Runs the whole pipeline on the example data that comes with the code | [Your first forecast](../getting-started/first-forecast.md) |
 
 ## What goes in and what comes out
 
@@ -53,7 +53,7 @@ Four more scripts support these steps:
 2. Assemble a training table, train a model, and validate it.
 3. Assemble a forecasting table for the places and years you want, and forecast.
 
-[Your first forecast](../getting-started/first-forecast.md) walks through these steps for four European countries.
+[Your first forecast](../getting-started/first-forecast.md) walks through steps 2 and 3 for five regions of Australia, with data that comes with the code.
 
 ## How the scripts are configured
 

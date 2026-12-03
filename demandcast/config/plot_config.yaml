@@ -5,6 +5,8 @@
 # - data_availability,
 # - map_of_available_entities,
 # - ml_results,
+# - forecast: the latest forecast of a country or subdivision next to its
+#   training data,
 # - status: the figures and numbers of the Current state page of the
 #   documentation, also written into webpage/docs/status/ and the README.
 figure: data_availability
@@ -39,3 +41,8 @@ metric: WAPE
 # the latest of each, by the time in their names).
 validation_results:
 cross_validation_results:
+
+# OPTIONAL - REQUIRED for the forecast figure, and only for it.
+# The code of the country or subdivision whose latest forecast is plotted, such
+# as AUS_NSW.
+code:

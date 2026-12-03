@@ -246,19 +246,13 @@ The scripts check each file against its manifest (kind, name, checksum, version)
 
 A file without a manifest is used with a warning. A model without one skips these checks, except the order of the features; `validate.py` then needs `used_validation_set`.
 
-## Benchmark
+## Compare algorithms
 
-The benchmark compares the algorithms on a small dataset: Denmark (`DNK`), Austria (`AUT`) and Portugal (`PRT`), listed in `benchmark/codes.yaml`, from 2021 to 2023. `demandcast/benchmark/run.py` runs six steps, each with its settings file in `demandcast/benchmark/`, and stops at the first that fails:
-
-| Step | Script and settings file |
-|---|---|
-| 1–5 | `retrieve.py` with `retrieve_electricity_demand.yaml` (ENTSO-E), `retrieve_annual_electricity_demand_per_capita.yaml`, `retrieve_population.yaml`, `retrieve_gdp_ppp_per_capita.yaml` and `retrieve_temperature.yaml` (2021–2023) |
-| 6 | `assemble.py` with `assemble.yaml` (training, 2021–2023) |
+The [example](../getting-started/first-forecast.md) is a small dataset for comparing the algorithms: the five regions of the National Electricity Market of Australia, from 2019 to 2024, which come with the code. Set `algorithm` in `config/ml_config.yaml`, then train and test the model on 2024:
 
 ```bash
 cd demandcast
-uv run python -m benchmark.run                 # all six steps
-uv run python -m benchmark.run --from-step 5   # resume from the temperature
+uv run python -m example.run --from-step 3 --to-step 4
 ```
 
-The progress goes to the terminal and to `benchmark_<time>.log` in the logs folder, next to the log of each step. Then train and validate each algorithm on the assembled data with `reserve_testing_set: true` and the default settings (for the LSTM, `n_timesteps: 24`, `n_units: 32`, `n_layers: 1` and `epochs: 5`).
+Each model has its folder of results in `data/example/results/validation/`. See [Compare algorithms](../getting-started/first-forecast.md#compare-algorithms).
