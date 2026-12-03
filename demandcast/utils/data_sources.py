@@ -121,7 +121,9 @@ class DataSourceLicence(BaseModel):
     Notes
     -----
     DemandCast publishes only its forecasts and models, and keeps the
-    retrieved data in a private bucket.
+    retrieved data in a private bucket, apart from the data of the
+    example (see example/update_data.py), which comes from data sources
+    that allow its redistribution.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -399,6 +401,24 @@ def read_entities(data_source: str) -> list[DataSourceEntity]:
         source.
     """
     return list(_read_data_source_file(data_source).entities)
+
+
+def read_licence(data_source: str) -> DataSourceLicence:
+    """
+    Read the licence of the data of a data source.
+
+    Parameters
+    ----------
+    data_source : str
+        The name of the data source.
+
+    Returns
+    -------
+    DataSourceLicence
+        Whether the data can be redistributed, a summary of the terms
+        and their URL, from the YAML file of the data source.
+    """
+    return _read_data_source_file(data_source).licence
 
 
 def read_compilation_level(data_source: str) -> int:

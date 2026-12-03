@@ -7,25 +7,27 @@ Description:
     the data folder (see utils/paths.py). It is for the maintainers of
     DemandCast: the users of the example need only run.py.
 
-    With --retrieve, it first retrieves the data of the five regions of
-    the example with the retrieve_*.yaml files of this folder, which
-    needs the API keys of Ember (EMBER_API_KEY) and of the Copernicus
-    Climate Data Store (CDS_API_KEY), and stops at the first retrieval
-    that fails.
+    With --retrieve, it first retrieves the data of the four countries
+    of the example with the retrieve_*.yaml files of this folder, and
+    stops at the first retrieval that fails. This needs the API keys of
+    Ember (EMBER_API_KEY) and of the Copernicus Climate Data Store
+    (CDS_API_KEY), and the account of EPİAŞ (EPIAS_USERNAME and
+    EPIAS_PASSWORD).
 
-    It then cleans the electricity demand of AEMO again if its rules
-    have changed (see cleaning.combining.ensure_current_combination),
-    and copies into example/data, compressed:
+    It then cleans the electricity demand again if its rules have
+    changed (see cleaning.combining.ensure_current_combination), and
+    copies into example/data, compressed:
 
-    - the cleaned electricity demand of AEMO and its flags, from which
-      assemble.py combines the demand of each region;
+    - the cleaned electricity demand of each data source whose terms
+      allow sharing its data, and its flags, from which assemble.py
+      combines the demand of each country;
     - the temperature of each local year from 2019 to 2024;
     - the population, the GDP PPP per capita and the annual electricity
       demand per capita.
 
     The demand and the annual values keep only the hours of the local
-    years 2019 to 2024. The other data source of the regions, the IEA,
-    is left out, since its terms do not allow sharing its data.
+    years 2019 to 2024. The other data source of the countries, the
+    IEA, is left out, since its terms do not allow sharing its data.
 
         uv run python -m example.update_data [--retrieve]
 """
@@ -41,21 +43,19 @@ import pandas as pd
 import cleaning.combining
 import utils.availability
 import utils.config
+import utils.data_sources
 import utils.files
 import utils.paths
 from example import run
-
-# The data source of the electricity demand of the example.
-DATA_SOURCE = "aemo_nem"
 
 # The first and last local years of the example.
 FIRST_YEAR = 2019
 LAST_YEAR = 2024
 
-# The times, in UTC, that cover the local years of the example in the
-# time zones of the regions, from UTC+9:30 to UTC+11.
+# The times, in UTC, that cover the local years of the example in
+# every time zone, from UTC-12 to UTC+14.
 START_TIME = pd.Timestamp(f"{FIRST_YEAR - 1}-12-31")
-END_TIME = pd.Timestamp(f"{LAST_YEAR + 1}-01-01")
+END_TIME = pd.Timestamp(f"{LAST_YEAR + 1}-01-02")
 
 # The annual values of the example, each in its folder.
 INDICATORS: tuple[utils.paths.Indicator, ...] = (
@@ -75,17 +75,20 @@ RETRIEVAL_STEPS = (
         "GDP PPP per capita", "retrieve.py", "retrieve_gdp_ppp_per_capita.yaml"
     ),
     run.Step("temperature", "retrieve.py", "retrieve_temperature.yaml"),
-    run.Step(
-        "electricity demand (AEMO)",
-        "retrieve.py",
-        "retrieve_electricity_demand.yaml",
+    *(
+        run.Step(
+            f"electricity demand ({data_source})",
+            "retrieve.py",
+            f"retrieve_electricity_demand_{data_source}.yaml",
+        )
+        for data_source in ("adme", "ema", "epias", "grupoice")
     ),
 )
 
 
 def get_codes() -> list[str]:
     """
-    Get the codes of the regions of the example.
+    Get the codes of the countries of the example.
 
     Returns
     -------
@@ -94,9 +97,30 @@ def get_codes() -> list[str]:
     """
     return utils.availability.check_and_get_codes_with(
         "electricity_demand_data",
-        data_source=DATA_SOURCE,
         file_path=os.path.join(run.EXAMPLE_FOLDER, "codes.yaml"),
     )
+
+
+def get_shared_data_sources(code: str) -> list[str]:
+    """
+    Get the data sources of a code whose data can be shared.
+
+    Parameters
+    ----------
+    code : str
+        The code of the country or subdivision.
+
+    Returns
+    -------
+    list[str]
+        The data sources of the electricity demand of the code whose
+        terms allow sharing their data.
+    """
+    return [
+        data_source
+        for data_source in utils.data_sources.get_data_sources_of(code)
+        if utils.data_sources.read_licence(data_source).redistribute
+    ]
 
 
 def _copy(file_path: str, trim: bool) -> None:
@@ -139,20 +163,21 @@ def _copy(file_path: str, trim: bool) -> None:
 
 
 def update_data() -> None:
-    """Copy the data of the regions into the data of the example."""
+    """Copy the data of the countries into the data of the example."""
     for file_path in glob.glob(
         os.path.join(run.EXAMPLE_DATA, "**", "*.parquet"), recursive=True
     ):
         os.remove(file_path)
     for code in get_codes():
         cleaning.combining.ensure_current_combination(code)
-        for table in (None, "flags"):
-            _copy(
-                utils.paths.get_electricity_demand_file(
-                    "cleaned", code, DATA_SOURCE, table=table
-                ),
-                trim=table is None,
-            )
+        for data_source in get_shared_data_sources(code):
+            for table in (None, "flags"):
+                _copy(
+                    utils.paths.get_electricity_demand_file(
+                        "cleaned", code, data_source, table=table
+                    ),
+                    trim=table is None,
+                )
         for indicator in INDICATORS:
             _copy(
                 os.path.join(

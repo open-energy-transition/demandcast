@@ -4,11 +4,11 @@ License: AGPL-3.0.
 Description:
 
     This script runs the example of DemandCast on the data that comes
-    with the code, in example/data: the electricity demand of the five
-    regions of the National Electricity Market (NEM) of Australia, from
-    AEMO, with their temperature, population, GDP PPP per capita and
-    annual electricity demand per capita, from 2019 to 2024. It needs
-    no API key and no download.
+    with the code, in example/data: the electricity demand of Costa
+    Rica, Singapore, Türkiye and Uruguay, from their grid operators,
+    with their temperature, population, GDP PPP per capita and annual
+    electricity demand per capita, from 2019 to 2024. It needs no API
+    key and no download.
 
     The example has its own data folder, data/example in the code
     folder, so that it never mixes with other data. Each step runs a
@@ -22,7 +22,7 @@ Description:
     4. validate the model on 2024;
     5. assemble the forecasting data, 2024;
     6. forecast the hourly demand of 2024;
-    7. plot the forecast of Victoria against its actual demand.
+    7. plot the forecast of Türkiye against its actual demand.
 
     The steps stop at the first that fails. A run can start and end at
     any step:

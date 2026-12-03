@@ -27,7 +27,7 @@ Figures are PNG files at 300 dpi. Each file gets its final name only once it is 
 | `metric` | `WAPE` | The error to plot: `WAPE` or `MAPE`. Used by `ml_results`. |
 | `validation_results` | the latest | The Parquet file of validation results to publish on the Current state page. Only for `status`. |
 | `cross_validation_results` | the latest | The same for the cross-validation. Only for `status`. |
-| `code` | required for `forecast` | The country or subdivision to plot, such as `AUS_NSW`. Only for `forecast`. |
+| `code` | required for `forecast` | The country or subdivision to plot, such as `TUR`. Only for `forecast`. |
 
 `plot.py` stops before drawing if:
 
@@ -153,7 +153,7 @@ Earlier versions saved CSV files in a folder named after the version, such as `d
 
 ```yaml
 figure: forecast
-code: AUS_NSW
+code: TUR
 ```
 
 This figure shows the latest forecast of `forecast.py` for one country or subdivision, next to the data that the model learned from. It is saved as `forecast_<code>_<year>.png`. [Your first forecast](../getting-started/first-forecast.md#step-7-plot-the-forecast) shows an example.

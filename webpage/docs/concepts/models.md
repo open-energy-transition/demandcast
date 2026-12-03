@@ -248,7 +248,7 @@ A file without a manifest is used with a warning. A model without one skips thes
 
 ## Compare algorithms
 
-The [example](../getting-started/first-forecast.md) is a small dataset for comparing the algorithms: the five regions of the National Electricity Market of Australia, from 2019 to 2024, which come with the code. Set `algorithm` in `config/ml_config.yaml`, then train and test the model on 2024:
+The [example](../getting-started/first-forecast.md) is a small dataset for comparing the algorithms: four countries (Costa Rica, Singapore, Türkiye and Uruguay), from 2019 to 2024, which come with the code. Set `algorithm` in `config/ml_config.yaml`, then train and test the model on 2024:
 
 ```bash
 cd demandcast

@@ -1,5 +1,5 @@
 # Configuration of assemble.py for the training data of the example:
-# the five regions from 2019 to 2024 (see run.py). train.py keeps 2024
+# the four countries from 2019 to 2024 (see run.py). train.py keeps 2024
 # aside to test the model.
 
 target_use: training

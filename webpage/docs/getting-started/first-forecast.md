@@ -1,17 +1,17 @@
 # Your first forecast
 
-This tutorial runs the whole of DemandCast once, on data that comes with the code. You train a model on the hourly electricity demand of five regions of Australia, test it on a year it has not seen, and forecast that year. It needs no API key and no download, and takes about a minute. Follow [Install](install.md) first.
+This tutorial runs the whole of DemandCast once, on data that comes with the code. You train a model on the hourly electricity demand of four countries, test it on a year it has not seen, and forecast that year. It needs no API key and no download, and takes about a minute. Follow [Install](install.md) first.
 
 !!! info "Before you start"
     Run every command from the `demandcast/` folder.
 
 ## The example
 
-The example uses the five regions of the National Electricity Market (NEM) of Australia: New South Wales, Queensland, Victoria, South Australia and Tasmania. Their market operator, AEMO, allows anyone to share its data, so it can come with the code.
+The example uses four countries: Costa Rica, Singapore, Türkiye and Uruguay. Their grid operators allow anyone to share their data, so it can come with the code.
 
 The folder `demandcast/example/` holds:
 
-- `data/`: the inputs of the five regions from 2019 to 2024. These are the hourly electricity demand from AEMO, already cleaned; the hourly temperature where most people live; and the population, GDP per capita and electricity demand per capita of each year. Its `README.md` lists the sources and their terms.
+- `data/`: the inputs of the four countries from 2019 to 2024. These are the hourly electricity demand from the grid operators, already cleaned; the hourly temperature where most people live; and the population, GDP per capita and electricity demand per capita of each year. Its `README.md` lists the sources and their terms.
 - one settings file for each step, such as `assemble_training.yaml`;
 - `run.py`, which runs all the steps.
 
@@ -25,7 +25,7 @@ The steps are:
 | 4 | `validate.py` | Tests the model on 2024 |
 | 5 | `assemble.py` | Joins the inputs of 2024, without the demand, for forecasting |
 | 6 | `forecast.py` | Forecasts the hourly demand of 2024 |
-| 7 | `plot.py` | Draws the forecast of New South Wales next to the actual demand |
+| 7 | `plot.py` | Draws the forecast of Türkiye next to the actual demand |
 
 ## Run everything at once
 
@@ -61,7 +61,7 @@ uv run python -m example.run --to-step 1
 uv run assemble.py --config example/assemble_training.yaml
 ```
 
-`assemble.py` joins the demand, the temperature and the yearly values into one table, with one row per hour and region. It writes `data/example/assembled/assembled_data_for_training_<time>.parquet`, where `<time>` is the date and time of the run. See [Assemble a dataset](../guides/assemble.md).
+`assemble.py` joins the demand, the temperature and the yearly values into one table, with one row per hour and country. It writes `data/example/assembled/assembled_data_for_training_<time>.parquet`, where `<time>` is the date and time of the run. See [Assemble a dataset](../guides/assemble.md).
 
 ## Step 3: train a model
 
@@ -69,7 +69,7 @@ uv run assemble.py --config example/assemble_training.yaml
 uv run train.py --config example/train.yaml
 ```
 
-The settings file has `reserve_testing_set: true`: `train.py` keeps the last year of each region, 2024, aside to test the model, and trains XGBoost on 2019–2023. The model learns the **shape** of the demand: the demand of each hour divided by the mean demand of its year.
+The settings file has `reserve_testing_set: true`: `train.py` keeps the last year of each country, 2024, aside to test the model, and trains XGBoost on 2019–2023. The model learns the **shape** of the demand: the demand of each hour divided by the mean demand of its year.
 
 The model goes to `data/example/models/xgboost/xgboost_model_<time>.json`, with a [manifest](../concepts/glossary.md#manifest) that records the data and settings it was trained with.
 
@@ -81,15 +81,14 @@ uv run validate.py --config example/validate.yaml
 
 `validate.py` predicts the hours of 2024, which the model has not seen, and compares them with the actual demand. It first scales the prediction so that the year adds up to the actual demand. The error is then only the error of the shape: the **error of the hourly profile**.
 
-The results go to `data/example/results/validation/`. The file `all_<time>.csv` gives the error of each region as [WAPE](../concepts/glossary.md#wape). A WAPE of 4% means that the errors of all the hours, without their signs, add up to 4% of the demand of the year. You should get these values, or values very close to them on another computer:
+The results go to `data/example/results/validation/`. The file `all_<time>.csv` gives the error of each country as [WAPE](../concepts/glossary.md#wape). A WAPE of 4% means that the errors of all the hours, without their signs, add up to 4% of the demand of the year. You should get these values, or values very close to them on another computer:
 
-| Region | WAPE |
+| Country | WAPE |
 |---|---|
-| New South Wales (`AUS_NSW`) | 3.7% |
-| Queensland (`AUS_QLD1`) | 3.7% |
-| South Australia (`AUS_SA1`) | 5.3% |
-| Tasmania (`AUS_TAS`) | 4.6% |
-| Victoria (`AUS_VIC`) | 4.2% |
+| Costa Rica (`CRI`) | 3.6% |
+| Singapore (`SGP`) | 2.2% |
+| Türkiye (`TUR`) | 5.0% |
+| Uruguay (`URY`) | 5.1% |
 
 [Train and validate](../guides/train-validate.md) explains every output.
 
@@ -122,7 +121,7 @@ forecast = pd.read_parquet(path)
 print(forecast[["Time (UTC)", "Entity code", "Forecast load (MW)"]].head())
 ```
 
-Each row is one hour of one region: `Time (UTC)` is the end of the hour, and `Forecast load (MW)` is the mean demand during that hour.
+Each row is one hour of one country: `Time (UTC)` is the end of the hour, and `Forecast load (MW)` is the mean demand during that hour.
 
 ## Step 7: plot the forecast
 
@@ -130,9 +129,9 @@ Each row is one hour of one region: `Time (UTC)` is the end of the hour, and `Fo
 uv run plot.py --config example/plot.yaml
 ```
 
-This draws `data/example/results/figures/forecast_AUS_NSW_2024.png`:
+This draws `data/example/results/figures/forecast_TUR_2024.png`:
 
-![The forecast of New South Wales in 2024, next to its training data](../figures/first_forecast.png)
+![The forecast of Türkiye in 2024, next to its training data](../figures/first_forecast.png)
 
 - **Top row:** the demand of each day, as its mean (line) and its range from the lowest to the highest hour (shaded). On the left is 2023, the last year that the model learned from; on the right is 2024, with the actual demand in black and the forecast in blue.
 - **Middle row:** the temperature where most people live, one of the inputs of the model.
@@ -141,31 +140,37 @@ This draws `data/example/results/figures/forecast_AUS_NSW_2024.png`:
 
 When you are done, close the terminal, or remove the setting of the data folder with `unset DEMANDCAST_DATA_FOLDER` (Linux and macOS) or `Remove-Item Env:DEMANDCAST_DATA_FOLDER` (Windows).
 
-## Why the forecast is too high
+## The two errors of the forecast
 
-In the figure, the forecast follows the ups and downs of the actual demand well: the error of the hourly profile is 3.7%. But the forecast is too high all year: its yearly demand is 29% above the actual one.
+In the figure, the forecast follows the ups and downs of the actual demand well: the error of the hourly profile is 5.0%. Its yearly demand is 3% below the actual one.
 
 The two errors have different causes:
 
 - The **shape** comes from the model. This is what the model learns, and what `validate.py` measures.
-- The **yearly demand** comes from the inputs: the electricity demand per capita times the population. DemandCast has the demand per capita of countries only, so a region gets that of its country. New South Wales uses less electricity per person than the average of Australia, so its forecast is too high.
+- The **yearly demand** comes from the inputs: the electricity demand per capita times the population. The model does not change it. If the inputs are wrong, the forecast is wrong by the same amount.
 
-All five regions show the same pattern:
-
-| Region | Error of the hourly profile | Error of the yearly demand |
+| Country | Error of the hourly profile | Error of the yearly demand |
 |---|---|---|
-| New South Wales (`AUS_NSW`) | 3.7% | +29% |
-| Queensland (`AUS_QLD1`) | 3.7% | −8% |
-| South Australia (`AUS_SA1`) | 5.3% | +46% |
-| Tasmania (`AUS_TAS`) | 4.6% | −37% |
-| Victoria (`AUS_VIC`) | 4.2% | +51% |
+| Costa Rica (`CRI`) | 3.6% | −13% |
+| Singapore (`SGP`) | 2.2% | +4% |
+| Türkiye (`TUR`) | 5.0% | −3% |
+| Uruguay (`URY`) | 5.1% | +18% |
+
+The shape is good for all four countries, but the yearly demand of two of them is off:
+
+- **Uruguay:** the demand per capita, from Ember, gives a yearly demand about 18% above the demand that the grid operator, ADME, measures, and it does so in every year. The two sources do not count exactly the same thing.
+- **Costa Rica:** Ember's demand per capita of 2024 is 7% lower than that of 2023, while the measured demand grew by 4%.
+
+For a subdivision, such as a state, the yearly demand is usually further off, because DemandCast gives it the demand per capita of its country.
 
 If you know the yearly demand of a place from another source, scale the forecast to it. The shape stays the same:
 
 ```python
-known_mwh = 74.5e6  # the yearly demand that you trust, in MWh
-nsw = forecast[forecast["Entity code"] == "AUS_NSW"].copy()
-nsw["Forecast load (MW)"] *= known_mwh / nsw["Forecast load (MW)"].sum()
+known_mwh = 12.27e6  # the yearly demand that you trust, in MWh
+uruguay = forecast[forecast["Entity code"] == "URY"].copy()
+uruguay["Forecast load (MW)"] *= (
+    known_mwh / uruguay["Forecast load (MW)"].sum()
+)
 ```
 
 ## Compare algorithms
@@ -183,11 +188,11 @@ The example is also a quick way to compare the [algorithms](../concepts/models.m
 4. Compare the files `all_<time>.csv` in `data/example/results/validation/`. Each model has its own folder there.
 5. Set `algorithm: XGBoost` again.
 
-With its default settings, the LSTM trains more slowly than XGBoost and has a WAPE of 5% to 11% on this data.
+With its default settings, the LSTM trains more slowly than XGBoost, and has a WAPE of 2% to 4% on this data, a little lower than that of XGBoost.
 
 ## Where the data comes from
 
-The data of the example was retrieved and cleaned by DemandCast. To retrieve it again, you need the API keys of Ember (`EMBER_API_KEY`) and of the Copernicus Climate Data Store (`CDS_API_KEY`); see [Install](install.md#3-add-your-api-keys). Then:
+The data of the example was retrieved and cleaned by DemandCast. To retrieve it again, you need the API keys of Ember (`EMBER_API_KEY`) and of the Copernicus Climate Data Store (`CDS_API_KEY`), and an account of the EPİAŞ Transparency Platform for Türkiye (`EPIAS_USERNAME` and `EPIAS_PASSWORD`); see [Install](install.md#3-add-your-api-keys). Then:
 
 ```bash
 uv run python -m example.update_data --retrieve

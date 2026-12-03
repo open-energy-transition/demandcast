@@ -1,5 +1,5 @@
 # Configuration of assemble.py for the forecasting data of the example:
-# the inputs of the five regions in 2024, without their electricity
+# the inputs of the four countries in 2024, without their electricity
 # demand (see run.py).
 
 target_use: forecasting

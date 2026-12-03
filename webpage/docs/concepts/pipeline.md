@@ -53,7 +53,7 @@ Four more scripts support these steps:
 2. Assemble a training table, train a model, and validate it.
 3. Assemble a forecasting table for the places and years you want, and forecast.
 
-[Your first forecast](../getting-started/first-forecast.md) walks through steps 2 and 3 for five regions of Australia, with data that comes with the code.
+[Your first forecast](../getting-started/first-forecast.md) walks through steps 2 and 3 for four countries, with data that comes with the code.
 
 ## How the scripts are configured
 

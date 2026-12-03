@@ -1,5 +1,5 @@
 # Configuration of train.py for the example (see run.py): the latest
-# year of each region, 2024, is kept aside to test the model, which is
+# year of each country, 2024, is kept aside to test the model, which is
 # trained on 2019-2023 with the latest assembled training data.
 
 reserve_testing_set: true

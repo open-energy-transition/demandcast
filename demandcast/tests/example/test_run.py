@@ -24,7 +24,7 @@ import train
 import utils.availability
 import utils.paths
 import validate
-from example import run
+from example import run, update_data
 
 SCRIPTS = {
     "assemble.py": assemble,
@@ -67,9 +67,12 @@ def test_example_data():
     )
     expected = set()
     for code in codes:
+        for data_source in update_data.get_shared_data_sources(code):
+            expected |= {
+                f"electricity_demand/cleaned/{code}_{data_source}{table}"
+                for table in (".parquet", "_flags.parquet")
+            }
         expected |= {
-            f"electricity_demand/cleaned/{code}_aemo_nem.parquet",
-            f"electricity_demand/cleaned/{code}_aemo_nem_flags.parquet",
             f"population/{code}.parquet",
             f"gdp_ppp_per_capita/{code}.parquet",
             f"annual_electricity_demand_per_capita/{code}.parquet",

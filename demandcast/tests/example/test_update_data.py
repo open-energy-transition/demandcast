@@ -24,23 +24,49 @@ from example import run, update_data
     "step", update_data.RETRIEVAL_STEPS, ids=lambda step: step.config_file
 )
 def test_configuration_files(step):
-    """Test that each retrieval has a valid configuration."""
+    """
+    Test that each retrieval has a valid configuration.
+
+    Notes
+    -----
+    The electricity demand is retrieved for one code of the example
+    per data source, and the other variables for all its codes.
+    """
     config_path = os.path.join(run.EXAMPLE_FOLDER, step.config_file)
     with open(config_path, encoding="utf-8") as file:
         config = retrieve.ConfigModel.model_validate(yaml.safe_load(file))
 
-    assert config.file == "example/codes.yaml"
+    if config.variable == "electricity_demand":
+        assert config.code in update_data.get_codes()
+        assert config.electricity_data_source in (
+            update_data.get_shared_data_sources(str(config.code))
+        )
+    else:
+        assert config.file == "example/codes.yaml"
+
+
+def test_retrieval_of_each_data_source():
+    """Test that the shared data of each code has a retrieval."""
+    retrieved = {
+        step.config_file
+        for step in update_data.RETRIEVAL_STEPS
+        if step.config_file is not None
+    }
+    for code in update_data.get_codes():
+        for data_source in update_data.get_shared_data_sources(code):
+            assert f"retrieve_electricity_demand_{data_source}.yaml" in (
+                retrieved
+            )
 
 
 def test_get_codes():
-    """Test that the codes are the five regions of the NEM."""
-    assert sorted(update_data.get_codes()) == [
-        "AUS_NSW",
-        "AUS_QLD1",
-        "AUS_SA1",
-        "AUS_TAS",
-        "AUS_VIC",
-    ]
+    """Test that the codes are the four countries of the example."""
+    assert sorted(update_data.get_codes()) == ["CRI", "SGP", "TUR", "URY"]
+
+
+def test_get_shared_data_sources():
+    """Test that the data sources that cannot be shared are left out."""
+    assert update_data.get_shared_data_sources("URY") == ["adme"]
 
 
 def _write(file_path: str, data: pd.DataFrame) -> None:
@@ -59,21 +85,31 @@ def _write(file_path: str, data: pd.DataFrame) -> None:
 
 
 def test_update_data(tmp_path, monkeypatch):
-    """Test that the years of the example are copied with attributes."""
-    code = "AUS_VIC"
+    """
+    Test that the years of the example are copied with attributes.
+
+    Notes
+    -----
+    Uruguay has two data sources: ADME, whose data can be shared, and
+    the IEA, whose data cannot.
+    """
+    code = "URY"
     times = pd.date_range("2018-06-01", "2025-06-01", freq="D")
     demand = pd.DataFrame({"Load (MW)": 1.0}, index=times)
     demand.attrs = {"fingerprint": "rules"}
-    _write(
-        utils.paths.get_electricity_demand_file("cleaned", code, "aemo_nem"),
-        demand,
-    )
-    _write(
-        utils.paths.get_electricity_demand_file(
-            "cleaned", code, "aemo_nem", table="flags"
-        ),
-        pd.DataFrame({"Flag": ["low_value"]}),
-    )
+    for data_source in ("adme", "iea"):
+        _write(
+            utils.paths.get_electricity_demand_file(
+                "cleaned", code, data_source
+            ),
+            demand,
+        )
+        _write(
+            utils.paths.get_electricity_demand_file(
+                "cleaned", code, data_source, table="flags"
+            ),
+            pd.DataFrame({"Flag": ["low_value"]}),
+        )
     for indicator in update_data.INDICATORS:
         _write(
             os.path.join(
@@ -105,12 +141,12 @@ def test_update_data(tmp_path, monkeypatch):
 
     ensure_current_combination.assert_called_once_with(code)
     assert not old_file.exists()
-    copied = pd.read_parquet(
-        example_data
-        / "electricity_demand"
-        / "cleaned"
-        / f"{code}_aemo_nem.parquet"
-    )
+    cleaned = example_data / "electricity_demand" / "cleaned"
+    assert sorted(path.name for path in cleaned.iterdir()) == [
+        "URY_adme.parquet",
+        "URY_adme_flags.parquet",
+    ]
+    copied = pd.read_parquet(cleaned / "URY_adme.parquet")
     assert copied.index.min() == update_data.START_TIME
     assert copied.index.max() == update_data.END_TIME
     assert copied.attrs == {"fingerprint": "rules"}

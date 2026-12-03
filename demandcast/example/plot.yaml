@@ -1,5 +1,5 @@
 # Configuration of plot.py for the example (see run.py): the forecast
-# of New South Wales in 2024, next to its training data.
+# of Türkiye in 2024, next to its training data.
 
 figure: forecast
-code: AUS_NSW
+code: TUR

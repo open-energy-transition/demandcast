@@ -1,0 +1,13 @@
+# Configuration of retrieve.py for the electricity demand of TUR in the
+# example, from EPİAŞ (see update_data.py).
+
+variable: electricity_demand
+electricity_data_source: epias
+code: TUR
+file:
+year:
+start_year:
+end_year:
+scenario:
+weather_variable:
+climate_model:
