@@ -69,7 +69,7 @@ uv run assemble.py --config example/assemble_training.yaml
 uv run train.py --config example/train.yaml
 ```
 
-The settings file has `reserve_testing_set: true`: `train.py` keeps the last year of each country, 2024, aside to test the model, and trains XGBoost on 2019–2023. The model learns the **shape** of the demand, as the **normalised demand** of each hour: the demand of the hour divided by the mean demand of its year. It does not learn the level of the demand in MW, which comes from other inputs in step 6.
+The settings file has `reserve_testing_set: true`: `train.py` keeps the last year of each country, 2024, aside to test the model, and trains XGBoost on 2019–2023. The model learns the **shape** of the demand: the demand of each hour divided by the mean demand of its year, which the rest of the documentation calls the [load relative to the annual mean](../concepts/models.md#what-the-models-learn-the-load-relative-to-the-annual-mean). It does not learn the demand in MW.
 
 The model goes to `data/example/models/xgboost/xgboost_model_<time>.json`, with a [manifest](../concepts/glossary.md#manifest) that records the data and settings it was trained with.
 
@@ -106,13 +106,9 @@ This joins the inputs of 2024 again, without the demand: only what the model nee
 uv run forecast.py --config example/forecast.yaml
 ```
 
-The model predicts the normalised demand of each hour (see [step 3](#step-3-train-a-model)). A value of 1.2 means 20% above the average hour of the year. The model never predicts MW. `forecast.py` turns the normalised demand into MW in three steps:
+The model predicts the shape of each hour, not MW. `forecast.py` scales the shape of each year so that the year adds up to the **yearly demand**: the electricity demand per capita from [Ember](https://ember-energy.org/data/yearly-electricity-data/) times the population from the [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL). For Türkiye in 2024, this is 3,890 kWh × 85.5 million people = 332.6 TWh. [From the predictions to MW](../concepts/models.md#from-the-predictions-to-mw) gives the details.
 
-1. It divides each value by the number of hours of the year (8,784 in 2024). This gives the share of the yearly demand that falls in each hour.
-2. It computes the **yearly demand**: the electricity demand per capita from [Ember](https://ember-energy.org/data/yearly-electricity-data/) times the population from the [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL). For Türkiye in 2024, this is 3,890 kWh × 85.5 million people = 332.6 TWh.
-3. It multiplies each share by the yearly demand.
-
-So the forecast has the shape that the model predicts, and its yearly total is the demand per capita times the population. The two inputs are in `data/example/annual_electricity_demand_per_capita/` and `data/example/population/`, and the figure of step 7 shows them in its table. `config/ml_config.yaml` lists them as `scaling_variables`.
+The two inputs are in `data/example/annual_electricity_demand_per_capita/` and `data/example/population/`, and the table of the figure of step 7 shows them.
 
 The result goes to `data/example/results/forecasts/with_<model>/using_<data>/all_<time>.parquet`.
 
@@ -216,18 +212,13 @@ TUR: 3,890 kWh x 85.52 million = 332.6 TWh; forecast 332.6 TWh; actual 342.7 TWh
 URY: 4,288 kWh x 3.39 million = 14.5 TWh; forecast 14.5 TWh; actual 12.3 TWh
 ```
 
-The forecast always equals the inputs. So the errors of the yearly demand are the gaps between Ember and the grid operators, not errors of the model. Some gap is normal, because the two do not measure the same thing:
+The forecast always equals the inputs. So the errors of the yearly demand are the gaps between Ember and the grid operators, not errors of the model. Some gap is normal: Ember counts all the electricity supplied, including network losses and electricity produced off the grid, such as rooftop solar, while a grid operator measures only its own network. A grid operator's yearly demand is typically about 6% below Ember's. [Annual electricity demand per capita](../concepts/inputs.md#annual-electricity-demand-per-capita) explains the two definitions, and how DemandCast fills the years that Ember does not have and projects the future years.
 
-- **Ember** counts all the electricity supplied in the country: generation plus imports, minus exports. This includes the losses of the networks, and the electricity produced off the networks of the grid operators, such as rooftop solar and power plants that industries build for their own use.
-- **A grid operator** measures the electricity that flows through its own network. Electricity produced and used off its network is often missing.
-
-Across the countries of DemandCast, the yearly demand of a grid operator is typically about 6% below Ember's. [Weather and socio-economic inputs](../concepts/inputs.md#annual-electricity-demand-per-capita) gives the details. In this example:
+In this example:
 
 - **Singapore and Türkiye** are within 4% of the measured demand.
 - **Uruguay:** Ember's value is about 18% above the demand measured by the grid operator, ADME, and it is so in every year from 2019 to 2024. A gap this steady points to a difference in what the two sources count, not to a change of the demand.
 - **Costa Rica:** Ember's value of 2024 is 7% lower than that of 2023, while the measured demand grew by 4%. Ember's latest year can change when Ember revises its data.
-
-Where Ember has no value, such as before 2000 or for about 46 countries, DemandCast uses the World Bank's value, scaled to match Ember's. A recent year that is not published yet repeats the last value. A future year grows Ember's latest value with the growth rates of a scenario. The same checks apply to those years.
 
 For a subdivision, such as a state, the yearly demand is usually further off, because DemandCast gives it the demand per capita of its country.
 
