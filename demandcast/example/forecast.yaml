@@ -1,0 +1,5 @@
+# Configuration of forecast.py for the example (see run.py): the latest
+# model and the latest forecasting data, those of 2024.
+
+model_path:
+data_path:

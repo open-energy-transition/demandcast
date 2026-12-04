@@ -68,7 +68,7 @@ Other inputs that come with the code, rather than with the data, live outside `c
 | `checks/reviewed_flags.yaml` | Your reviews of the quality flags of the electricity demand | [Quality flags and reviews](../concepts/flags.md#reviews-of-flags) |
 | `checks/data_availability_summary.csv` | Which countries and subdivisions have all the inputs the models need (written by `check.py`) | [Run checks](../guides/check.md) |
 | `checks/related_entities.csv`, `checks/related_entities_codes.txt` | The shared population of overlapping entities, and the codes considered (written by `check.py`) | [Run checks](../guides/check.md) |
-| `benchmark/*.yaml` | The settings of the retrieval and assembly of the benchmark data (run with `uv run python -m benchmark.run`) | [Models](../concepts/models.md#benchmark) |
+| `example/*.yaml` | The settings of each step of the example, and of the retrieval of its data (run with `uv run python -m example.run`) | [Your first forecast](../getting-started/first-forecast.md) |
 
 ## A codes file
 

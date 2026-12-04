@@ -27,7 +27,8 @@ uv run retrieve.py --config config/retrieve_config.yaml
 | `check.py` | Runs one check: data availability, data sources, flags or related entities | [Run checks](../guides/check.md) |
 | `sync.py` | Copies the data folder to or from a Google Cloud Storage bucket, without overwriting or deleting | [Share the data folder](../guides/sync.md) |
 | `publish.py` | Uploads a release to Zenodo as a draft | [Publish a release](../guides/publish.md) |
-| `python -m benchmark.run [--from-step N]` | Retrieves and assembles the benchmark data, in six steps; `--from-step` resumes from step 1 to 6 | [Models](../concepts/models.md#benchmark) |
+| `python -m example.run [--from-step N] [--to-step N]` | Runs the example on the data that comes with the code, in seven steps, in `data/example/` | [Your first forecast](../getting-started/first-forecast.md) |
+| `python -m example.update_data [--retrieve]` | Updates the data of the example from the data folder, after retrieving it with `--retrieve` | [Your first forecast](../getting-started/first-forecast.md#where-the-data-comes-from) |
 | `python -m shapes.eia` | Defines the EIA regions as [non-standard subdivisions](../concepts/glossary.md#non-standard-subdivision) and rewrites `shapes/subdivisions/USA.yaml` | [Retrieve data](../guides/retrieve.md#non-standard-subdivisions) |
 
 [Data folder](data-folder.md) lists which script writes and reads each file.
@@ -49,7 +50,6 @@ API keys come from environment variables. `utils.config.read_api_key` first load
 demandcast/                          # the repository
 ├── .github/                         # workflows and templates
 ├── demandcast/                      # the Python project
-│   ├── benchmark/                   # settings of the benchmark steps, and run.py
 │   ├── checks/                      # the four checks of check.py, flag reviews, outputs kept with the code
 │   ├── cleaning/
 │   │   ├── electricity_demand.py    # cleans one source and code
@@ -58,6 +58,7 @@ demandcast/                          # the repository
 │   │   └── combining.py             # combines the sources of a code into one hourly series
 │   ├── config/                      # settings of the scripts and models, and lists of entities
 │   ├── data/                        # the data folder (not in the repository)
+│   ├── example/                     # the example: its data, settings, run.py and update_data.py
 │   ├── figures/                     # one module per figure of plot.py
 │   ├── ml_models/
 │   │   ├── __init__.py              # imports PyTorch first, if installed (needed on Windows)
@@ -131,13 +132,14 @@ Dependencies go one way:
 ```mermaid
 graph TD
     S["scripts (retrieve.py, assemble.py, train.py, ...)"] --> P["retrievals/, cleaning/, checks/, figures/, ml_models/, publishing/"]
-    B["benchmark/"] -->|runs as subprocesses| S
+    E["example/"] -->|runs as subprocesses| S
+    E --> P
     P --> U["utils/"]
 ```
 
-`utils/` imports none of the packages and scripts above it, so each module can be used and tested alone. `tests/utils/test_dependencies.py` parses every file of `utils/` and fails if one imports `retrievals`, `cleaning`, `checks`, `figures`, `ml_models`, `publishing`, `benchmark` or a script, also inside a function or through `importlib.import_module`.
+`utils/` imports none of the packages and scripts above it, so each module can be used and tested alone. `tests/utils/test_dependencies.py` parses every file of `utils/` and fails if one imports `retrievals`, `cleaning`, `checks`, `figures`, `ml_models`, `publishing`, `example` or a script, also inside a function or through `importlib.import_module`.
 
-Between packages: `retrievals/electricity_demand.py` and `assemble.py` use `cleaning/` to clean and combine; `cleaning/reviews.py` is shared by the combination and the flag report (`checks/flags.py`); the data availability check and figure read annual data with `retrievals/`; `figures/ml_results.py` reads results with `ml_models/files.py`.
+Between packages: `retrievals/electricity_demand.py` and `assemble.py` use `cleaning/` to clean and combine; `cleaning/reviews.py` is shared by the combination and the flag report (`checks/flags.py`); the data availability check and figure read annual data with `retrievals/`; `figures/ml_results.py` and `figures/forecast.py` read results with `ml_models/files.py`; `example/update_data.py` cleans the demand again with `cleaning/`.
 
 ### Lists written once
 

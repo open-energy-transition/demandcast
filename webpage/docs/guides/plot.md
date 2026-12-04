@@ -1,6 +1,6 @@
 # Plot figures
 
-`plot.py` draws one figure at a time: the data availability, the map of the countries and subdivisions with data, the errors of the models, or the figures and numbers of the [Current state](../status.md) page.
+`plot.py` draws one figure at a time: the data availability, the map of the countries and subdivisions with data, the errors of the models, a forecast next to its training data, or the figures and numbers of the [Current state](../status.md) page.
 
 ## Run plot.py
 
@@ -20,19 +20,21 @@ Figures are PNG files at 300 dpi. Each file gets its final name only once it is 
 
 | Option | Default | What it does |
 |---|---|---|
-| `figure` | required | The figure: `data_availability`, `map_of_available_entities`, `ml_results` or `status`. |
+| `figure` | required | The figure: `data_availability`, `map_of_available_entities`, `ml_results`, `forecast` or `status`. |
 | `version` | required for `ml_results` | The results to plot: a trained model, such as `xgboost_model_20261029_144400`, for a validation; an algorithm, such as `xgboost`, for a cross-validation; or a folder of MAPE files of an [earlier version](#results-of-earlier-versions). |
 | `compare_with_version` | none | A second version, drawn next to `version`. Only for `ml_results`. |
 | `results` | `validation` | Read the results of `validate.py` (`validation`) or of `cross_validate.py` (`cross_validation`). Used by `ml_results`. |
 | `metric` | `WAPE` | The error to plot: `WAPE` or `MAPE`. Used by `ml_results`. |
 | `validation_results` | the latest | The Parquet file of validation results to publish on the Current state page. Only for `status`. |
 | `cross_validation_results` | the latest | The same for the cross-validation. Only for `status`. |
+| `code` | required for `forecast` | The country or subdivision to plot, such as `TUR`. Only for `forecast`. |
 
 `plot.py` stops before drawing if:
 
 - `ml_results` has no `version`;
 - `version` or `compare_with_version` is set, or `results` or `metric` is not at its default, for another figure;
-- `validation_results` or `cross_validation_results` is set for a figure other than `status`.
+- `validation_results` or `cross_validation_results` is set for a figure other than `status`;
+- `forecast` has no `code`, or `code` is set for another figure.
 
 !!! note
     `status` always plots the WAPE of both the validation and the cross-validation.
@@ -146,6 +148,29 @@ Both versions are read from the same `results` folder: two validations or two cr
 ### Results of earlier versions
 
 Earlier versions saved CSV files in a folder named after the version, such as `data/results/validation/<version>/all.csv`, with the columns `entity_code` and `MAPE_test`. When this folder exists, `plot.py` reads it instead of the Parquet files. It has no WAPE and no manifest, so use `metric: MAPE`. Its figures are named `mape_<version>...png` and titled `Version <version>`. `demandcast/tests/figures/mape_examples/` has two examples.
+
+## Forecast
+
+```yaml
+figure: forecast
+code: TUR
+```
+
+This figure shows the latest forecast of `forecast.py` for one country or subdivision, next to the data that the model learned from. It is saved as `forecast_<code>_<year>.png`. [Your first forecast](../getting-started/first-forecast.md#step-7-plot-the-forecast) shows an example.
+
+- **Left column:** the last year of the training data of the place.
+- **Right column:** the year of the forecast.
+- **Top row:** the demand of each day, as its mean and its range from the lowest to the highest hour, with the actual demand in black and the forecast in blue.
+- **Middle row:** the temperature where most people live.
+- **Bottom row:** every hour of the weeks of the hottest and of the coldest day of the forecast.
+- **Table:** the population, the GDP PPP per capita and the electricity demand per capita of the two years.
+
+If the training data of the model has the actual demand of the forecast year, the figure shows it, with two errors:
+
+- the **error of the hourly profile**: the WAPE of the place from `validate.py`, if the forecast year was the testing set of the model;
+- the **error of the yearly demand**: how far the yearly total of the forecast is from the actual one.
+
+The figure finds the model and the data of the forecast in its [manifest](../concepts/glossary.md#manifest). It stops if the place is not in the latest forecast or not in the training data of its model.
 
 ## Current state page
 

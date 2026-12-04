@@ -261,6 +261,12 @@ def test_default_configuration_names_no_target(script, message, monkeypatch):
             "figure: ml_results\nversion: a\nvalidation_results: b\n",
             "only for the status figures",
         ),
+        ("plot", "figure: forecast\n", "'code' is required"),
+        (
+            "plot",
+            "figure: data_availability\ncode: AUS_NSW\n",
+            "'code' is required for the forecast figure, and only",
+        ),
         ("assemble", "target_use: testing\n", "target_use"),
         (
             "retrieve",
@@ -491,6 +497,7 @@ def test_check_dispatch(monkeypatch, caplog, name):
             "ml_results",
             ("v1", None, RESULTS_FOLDER, "MAPE"),
         ),
+        ({"figure": "forecast", "code": "AUS_NSW"}, "forecast", ("AUS_NSW",)),
         (
             {"figure": "status", "validation_results": "a.parquet"},
             "status",

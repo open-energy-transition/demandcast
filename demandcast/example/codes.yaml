@@ -1,0 +1,14 @@
+# The four countries of the example (see run.py). Their grid operators
+# publish their hourly electricity demand under terms that allow
+# sharing it: Grupo ICE (Costa Rica), EMA (Singapore), EPİAŞ (Türkiye)
+# and ADME (Uruguay).
+
+entities:
+  - country_name: Costa Rica
+    country_code: CRI
+  - country_name: Singapore
+    country_code: SGP
+  - country_name: Türkiye
+    country_code: TUR
+  - country_name: Uruguay
+    country_code: URY

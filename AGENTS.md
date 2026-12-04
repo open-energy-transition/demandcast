@@ -36,7 +36,7 @@ The scenarios (SSP, IAMC and CMIP6), the climate models and the years of each pr
   - `figures/` and `publishing/`: the figures of `plot.py`, and the code of `sync.py` and `publish.py`.
   - `ml_models/`: the models. `registry.py` lists them and defines the interface of their modules (`ModelModule`), `data.py` holds the settings of `config/ml_config.yaml` and prepares the data (target conversions, splits), `files.py` finds the latest model and assembled data and saves the results, and `evaluation.py` computes the errors (the MAPE and WAPE of each entity and set, and the cross-validation).
   - `utils/`: shared helpers; CI requires at least 95% test coverage. The countries and subdivisions are in `codes.py` (ISO codes, names, continents), `data_sources.py` (the YAML registry of the data sources), `time_zones.py`, `public_holidays.py` (the public holidays of each code) and `availability.py` (the codes of interest and their data).
-  - `benchmark/`: the configuration files of the data of the benchmark of the models and `run.py`, which retrieves and assembles it.
+  - `example/`: the example of the tutorial (Your first forecast) and of the comparisons of the algorithms: the data of Costa Rica, Singapore, Türkiye and Uruguay, 2019-2024 (`data/`, which the terms of its sources allow sharing), the configuration file of each step, `run.py`, which runs the steps in `data/example/` of the code folder, and `update_data.py`, which updates the data from the data folder.
   - `tests/`: the pytest suite, in folders that mirror the code: the tests of `utils/fetcher.py` are in `tests/utils/test_fetcher.py`, and those of the scripts are at the top of `tests/`.
 - `webpage/`: the documentation site, built with Zensical, a separate uv project.
 
@@ -64,7 +64,7 @@ Run the tests and the pre-commit hooks before you finish: CI runs both.
 - The code must also work on Windows: build paths with `os.path.join` or `pathlib`, also in tests.
 - Change dependencies in `pyproject.toml` and run `uv lock`; never edit `uv.lock` by hand.
 - `README.md` is short and links to the documentation site, whose home page, `webpage/docs/index.md`, has the full text. Its numbers of the data sources, also in `webpage/docs/status/numbers.md`, follow the YAML files of the data sources: a test gives the new ones when they change, such as with a new data source; `webpage/docs/reference/architecture.md` describes the scripts, the folders and the dependency rule: update it when they change.
-- Never commit data files (`data/`, `*.parquet`, `*.csv`; the small synthetic fixtures of the tests are fine) or `.env` files, which hold the API keys and credentials (`CDS_API_KEY`, `EMBER_API_KEY`, `ENTSOE_API_KEY`, `EIA_API_KEY`, `EPIAS_USERNAME`, `EPIAS_PASSWORD`, `ISONE_USERNAME`, `ISONE_PASSWORD`, `ZENODO_API_KEY`, `SANDBOX_ZENODO_API_KEY`).
+- Never commit data files (`data/`, `*.parquet`, `*.csv`; the small synthetic fixtures of the tests and the data of the example in `example/data/`, updated with `example/update_data.py`, are fine) or `.env` files, which hold the API keys and credentials (`CDS_API_KEY`, `EMBER_API_KEY`, `ENTSOE_API_KEY`, `EIA_API_KEY`, `EPIAS_USERNAME`, `EPIAS_PASSWORD`, `ISONE_USERNAME`, `ISONE_PASSWORD`, `ZENODO_API_KEY`, `SANDBOX_ZENODO_API_KEY`).
 
 ## pandas 3 pitfalls
 

@@ -437,6 +437,12 @@ def test_read_invalid_data_source(write_data_source, content, error):
         utils.data_sources.read_entities_info(data_source="test_source")
 
 
+def test_read_licence():
+    """Test that the licence tells whether the data can be shared."""
+    assert utils.data_sources.read_licence("adme").redistribute
+    assert not utils.data_sources.read_licence("entsoe").redistribute
+
+
 def test_read_definition():
     """Test that the definition of a data source is read by period."""
     periods = utils.data_sources.read_definition("aemo_nem")

@@ -15,7 +15,7 @@ The file name without `.yaml`, such as `entsoe`, is the value of `electricity_da
 
 | Field | What it gives |
 |---|---|
-| `licence` | `redistribute` (whether the terms allow sharing the data), `terms` (a summary) and `url`. DemandCast publishes only its models and forecasts, not the retrieved data. |
+| `licence` | `redistribute` (whether the terms allow sharing the data), `terms` (a summary) and `url`. DemandCast publishes only its models and forecasts, not the retrieved data, apart from the data of the example in `demandcast/example/data/`, from the data sources whose terms allow it (`redistribute: true`). |
 | `definition` | What the demand counts, as periods in order of `start_date`. See [The `definition` of a data source](../concepts/electricity-demand.md#the-definition-of-a-data-source). |
 | `compiled` | `true` for a [compiled data source](../concepts/glossary.md#compiled-data-source), which republishes the data of system operators, such as the EIA. Default `false`. |
 | `republishes` | For a compiled source, the compiled sources it also republishes, such as `entsoe` for the IEA. |

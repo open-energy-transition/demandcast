@@ -1,0 +1,5 @@
+# Configuration of plot.py for the example (see run.py): the forecast
+# of Türkiye in 2024, next to its training data.
+
+figure: forecast
+code: TUR

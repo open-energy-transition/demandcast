@@ -1,0 +1,13 @@
+# Configuration of retrieve.py for the electricity demand of URY in the
+# example, from ADME (see update_data.py).
+
+variable: electricity_demand
+electricity_data_source: adme
+code: URY
+file:
+year:
+start_year:
+end_year:
+scenario:
+weather_variable:
+climate_model:

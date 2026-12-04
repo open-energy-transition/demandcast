@@ -1,0 +1,13 @@
+# Configuration of retrieve.py for the population of the example (see
+# update_data.py).
+
+variable: population
+electricity_data_source:
+code:
+file: example/codes.yaml
+year:
+start_year:
+end_year:
+scenario:
+weather_variable:
+climate_model:

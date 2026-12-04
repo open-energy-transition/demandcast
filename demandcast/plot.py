@@ -6,8 +6,9 @@ Description:
     This script plots one figure, chosen by its settings: the
     availability of the data by GDP PPP and annual electricity demand
     per capita, the map of the countries and subdivisions with data,
-    the errors of the machine learning models, or the figures and
-    numbers of the "Current state" page of the documentation.
+    the errors of the machine learning models, the latest forecast of a
+    country or subdivision next to its training data, or the figures
+    and numbers of the "Current state" page of the documentation.
 """
 
 import os
@@ -16,6 +17,7 @@ from typing import Literal
 from pydantic import model_validator
 
 import figures.data_availability
+import figures.forecast
 import figures.map_of_available_entities
 import figures.ml_results
 import figures.status
@@ -30,6 +32,7 @@ class ConfigModel(utils.config.StrictSettings):
         "data_availability",
         "map_of_available_entities",
         "ml_results",
+        "forecast",
         "status",
     ]
     version: str | None = None
@@ -38,6 +41,7 @@ class ConfigModel(utils.config.StrictSettings):
     metric: Literal["WAPE", "MAPE"] = "WAPE"
     validation_results: str | None = None
     cross_validation_results: str | None = None
+    code: str | None = None
 
     @model_validator(mode="after")
     def _check_settings_of_figure(self) -> "ConfigModel":
@@ -70,6 +74,11 @@ class ConfigModel(utils.config.StrictSettings):
                 "The variables 'version', 'compare_with_version', 'results' "
                 "and 'metric' are only for the ml_results figure."
             )
+        if (self.figure == "forecast") != (self.code is not None):
+            raise ValueError(
+                "The variable 'code' is required for the forecast figure, "
+                "and only for it."
+            )
         if self.figure != "status" and (
             self.validation_results is not None
             or self.cross_validation_results is not None
@@ -100,6 +109,8 @@ def main(config: ConfigModel) -> None:
         figures.data_availability.plot(figure_directory)
     elif config.figure == "map_of_available_entities":
         figures.map_of_available_entities.plot(figure_directory)
+    elif config.figure == "forecast":
+        figures.forecast.plot(figure_directory, str(config.code))
     elif config.figure == "status":
         figures.status.plot(
             figure_directory,
@@ -124,7 +135,8 @@ if __name__ == "__main__":
             "plot",
             ConfigModel,
             "Plot a figure: the data availability, the map of the "
-            "available entities, the machine learning results, or the "
-            "figures and numbers of the Current state page.",
+            "available entities, the machine learning results, the latest "
+            "forecast of a code, or the figures and numbers of the Current "
+            "state page.",
         )
     )
