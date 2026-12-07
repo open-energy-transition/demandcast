@@ -10,6 +10,7 @@ Description:
 import io
 import os
 import zipfile
+from datetime import UTC
 from unittest.mock import patch
 
 import numpy as np
@@ -240,6 +241,187 @@ def test_get_historical_data():
         2021: 5100.0,
         2022: 5405.0,
     }
+
+
+def test_measured_regional_values_adjust_subdivision_only(monkeypatch):
+    """Adjust regional data while preserving national values."""
+    code = "IND_KL"
+    years = pd.date_range("2021-01-01 01:00", periods=8760, freq="h")
+    demand_path = utils.paths.get_electricity_demand_file("combined", code)
+    os.makedirs(os.path.dirname(demand_path), exist_ok=True)
+    pd.DataFrame(
+        {"Load (MW)": 100.0, "Eligible": True}, index=years
+    ).to_parquet(demand_path)
+
+    population_folder = utils.paths.get_indicator_folder("population")
+    os.makedirs(population_folder, exist_ok=True)
+    pd.DataFrame({"Population": 87_600.0}, index=years).to_parquet(
+        os.path.join(population_folder, f"{code}.parquet")
+    )
+    monkeypatch.setattr(
+        annual_demand.utils.time_zones,
+        "get_time_zone",
+        lambda _code: UTC,
+    )
+
+    historical_data = pd.DataFrame(
+        {2020: [7000.0], 2021: [8000.0]}, index=["IND"]
+    )
+    this_year = pd.Timestamp.now().year
+
+    def extrapolate(
+        _data,
+        _code,
+        _scenario,
+        last_historical_value,
+        last_year,
+        future_years,
+    ):
+        return pd.Series(
+            {
+                year: last_historical_value * 1.01 ** (year - last_year)
+                for year in future_years
+            }
+        )
+
+    with (
+        patch.object(
+            annual_demand, "get_historical_data", return_value=historical_data
+        ),
+        patch.object(annual_demand.iiasa, "read"),
+        patch.object(
+            annual_demand.iiasa, "extrapolate", side_effect=extrapolate
+        ) as extrapolate_mock,
+    ):
+        for entity_code in (code, "IND"):
+            annual_demand.run_data_retrieval(
+                code=entity_code,
+                file=None,
+                year=None,
+                start_year=2020,
+                end_year=2021,
+                scenario=None,
+            )
+            annual_demand.run_data_retrieval(
+                code=entity_code,
+                file=None,
+                year=this_year,
+                start_year=None,
+                end_year=None,
+                scenario="SSP2-45",
+            )
+
+    historical = pd.read_parquet(
+        os.path.join(
+            utils.paths.get_indicator_folder(
+                "annual_electricity_demand_per_capita"
+            ),
+            f"{code}.parquet",
+        )
+    )["Annual electricity demand per capita (kWh)"]
+    national_historical = pd.read_parquet(
+        os.path.join(
+            utils.paths.get_indicator_folder(
+                "annual_electricity_demand_per_capita"
+            ),
+            "IND.parquet",
+        )
+    )["Annual electricity demand per capita (kWh)"]
+    # 100 MW for a year is 876 million kWh; at 87,600 residents that is
+    # 10,000 kWh per capita, 1.25 times the national value for 2021.
+    assert historical.iloc[0] == pytest.approx(8750.0)
+    assert historical.iloc[-1] == pytest.approx(10_000.0)
+    assert national_historical.iloc[0] == pytest.approx(7000.0)
+    assert national_historical.iloc[-1] == pytest.approx(8000.0)
+
+    # Both projections start from their own historical baselines.
+    assert extrapolate_mock.call_args_list[0].args[3] == pytest.approx(
+        10_000.0
+    )
+    assert extrapolate_mock.call_args_list[1].args[3] == pytest.approx(8000.0)
+
+    assert (
+        annual_demand._get_regional_adjustment(code, pd.Series({2020: 7000.0}))
+        == 1.0
+    )
+
+    # A zero population cannot provide a per-capita adjustment.
+    pd.DataFrame({"Population": 0.0}, index=years).to_parquet(
+        os.path.join(population_folder, f"{code}.parquet")
+    )
+    assert (
+        annual_demand._get_regional_adjustment(code, pd.Series({2021: 8000.0}))
+        == 1.0
+    )
+
+
+def test_invalid_regional_measurements_are_ignored():
+    """Skip regional data without valid fields and matching times."""
+    code = "IND_KL"
+    hours = pd.date_range("2021-01-01 01:00", periods=24, freq="h")
+    demand_path = utils.paths.get_electricity_demand_file("combined", code)
+    os.makedirs(os.path.dirname(demand_path), exist_ok=True)
+    population_folder = utils.paths.get_indicator_folder("population")
+    os.makedirs(population_folder, exist_ok=True)
+    population_path = os.path.join(population_folder, f"{code}.parquet")
+
+    pd.DataFrame({"Load (MW)": 100.0}, index=hours).to_parquet(demand_path)
+    pd.DataFrame({"Population": 1000.0}, index=hours).to_parquet(
+        population_path
+    )
+    assert annual_demand._get_regional_measurements(code) is None
+
+    pd.DataFrame(
+        {"Load (MW)": 100.0, "Eligible": True}, index=hours
+    ).to_parquet(demand_path)
+    pd.DataFrame({"Residents": 1000.0}, index=hours).to_parquet(
+        population_path
+    )
+    assert annual_demand._get_regional_measurements(code) is None
+
+    pd.DataFrame({"Population": 1000.0}, index=hours).to_parquet(
+        population_path
+    )
+    pd.DataFrame(
+        {"Load (MW)": 100.0, "Eligible": False}, index=hours
+    ).to_parquet(demand_path)
+    assert annual_demand._get_regional_measurements(code) is None
+
+    pd.DataFrame(
+        {"Load (MW)": 100.0, "Eligible": True}, index=hours
+    ).to_parquet(demand_path)
+    pd.DataFrame(
+        {"Population": 1000.0}, index=hours + pd.DateOffset(years=1)
+    ).to_parquet(population_path)
+    assert annual_demand._get_regional_measurements(code) is None
+
+
+def test_incomplete_regional_year_keeps_country_value(monkeypatch):
+    """Ignore measured demand without enough months and hours."""
+    code = "IND_KL"
+    hours = pd.date_range("2021-01-01 01:00", periods=24, freq="h", tz="UTC")
+    demand_path = utils.paths.get_electricity_demand_file("combined", code)
+    os.makedirs(os.path.dirname(demand_path), exist_ok=True)
+    pd.DataFrame(
+        {"Load (MW)": 100.0, "Eligible": True}, index=hours
+    ).to_parquet(demand_path)
+
+    population_folder = utils.paths.get_indicator_folder("population")
+    os.makedirs(population_folder, exist_ok=True)
+    pd.DataFrame({"Population": 87_600.0}, index=hours).to_parquet(
+        os.path.join(population_folder, f"{code}.parquet")
+    )
+    monkeypatch.setattr(
+        annual_demand.utils.time_zones,
+        "get_time_zone",
+        lambda _code: UTC,
+    )
+
+    adjustment = annual_demand._get_regional_adjustment(
+        code, pd.Series({2021: 8000.0})
+    )
+
+    assert adjustment == 1.0
 
 
 @pytest.mark.parametrize("code", ["FRA", "IND_KL"])
