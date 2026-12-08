@@ -6,8 +6,10 @@ Description:
     This module downloads the historical annual electricity demand per
     capita of Ember and the World Bank, projects it with the growth
     rates of the IAMC scenarios of IIASA, and saves the values of the
-    countries and subdivisions of interest into Parquet files. A
-    subdivision has the electricity demand per capita of its country.
+    countries and subdivisions of interest into Parquet files. Where a
+    subdivision has measured hourly demand and population data, its
+    country's values are adjusted by the median ratio of measured
+    subdivision demand per capita to the country's demand per capita.
 
     The two historical sources define the demand differently. The
     demand of Ember is the electricity generated and imported, less the
@@ -36,6 +38,7 @@ Description:
 """
 
 import logging
+import os
 from typing import cast
 
 import numpy as np
@@ -44,11 +47,172 @@ import pandas as pd
 import retrievals.indicators
 import utils.catalogue
 import utils.scenarios
+import utils.time_zones
 from retrievals.socio_economic_data_sources import ember, iiasa, world_bank
 
 # The years that Ember and the World Bank both need for the ratio of a
 # country.
 MIN_YEARS_OF_BOTH = 3
+
+# Match assembly's coverage thresholds so estimates represent each part
+# of the year.
+MIN_REGIONAL_YEAR_COVERAGE = 0.9
+MIN_REGIONAL_MONTH_COVERAGE = 0.5
+REGIONAL_ADJUSTMENT_YEARS = 5
+
+
+def _get_regional_measurements(entity_code: str) -> pd.DataFrame | None:
+    """Load eligible hourly demand and population for a subdivision.
+
+    Returns
+    -------
+    pandas.DataFrame | None
+        Measurements with local year and month columns, or None if
+        either input is missing or has no usable data.
+    """
+    demand_path = utils.paths.get_electricity_demand_file(
+        "combined", entity_code
+    )
+    population_path = os.path.join(
+        utils.paths.get_indicator_folder("population"),
+        f"{entity_code}.parquet",
+    )
+    if not os.path.exists(demand_path) or not os.path.exists(population_path):
+        return None
+
+    demand_data = pd.read_parquet(demand_path)
+    population_data = pd.read_parquet(population_path)
+    if not {"Load (MW)", "Eligible"}.issubset(demand_data.columns):
+        return None
+    if "Population" not in population_data:
+        return None
+
+    load = demand_data.loc[demand_data["Eligible"], "Load (MW)"].dropna()
+    population = population_data["Population"].dropna()
+    if load.empty or population.empty:
+        return None
+
+    # Assembly uses hourly means at interval ends.
+    load = load.resample("1h", label="right", closed="right").mean()
+    population = population.resample(
+        "1h", label="right", closed="right"
+    ).mean()
+    measured = pd.concat(
+        {"load": load, "population": population}, axis=1
+    ).dropna()
+    if measured.empty:
+        return None
+
+    time_zone = utils.time_zones.get_time_zone(entity_code)
+    times = pd.DatetimeIndex(measured.index)
+    if times.tz is None:
+        times = times.tz_localize("UTC")
+    local_interval_starts = (times - pd.Timedelta(hours=1)).tz_convert(
+        time_zone
+    )
+    measured = measured.assign(
+        _year=local_interval_starts.year,
+        _month=local_interval_starts.month,
+    )
+    return measured
+
+
+def _get_annual_regional_ratio(
+    year: int,
+    yearly_data: pd.DataFrame,
+    country_demand_per_capita: float,
+) -> float | None:
+    """Calculate one regional-to-country ratio from annual measurements.
+
+    Returns
+    -------
+    float | None
+        The ratio, or None when data coverage is insufficient.
+    """
+    expected_hours = pd.Series(
+        {
+            month: pd.Timestamp(year, month, 1).days_in_month * 24
+            for month in range(1, 13)
+        }
+    )
+    hours_by_month = (
+        yearly_data.groupby("_month")
+        .size()
+        .reindex(range(1, 13), fill_value=0)
+    )
+    if (
+        hours_by_month.sum() / expected_hours.sum()
+        < MIN_REGIONAL_YEAR_COVERAGE
+        or (hours_by_month / expected_hours).min()
+        < MIN_REGIONAL_MONTH_COVERAGE
+    ):
+        return None
+
+    annual_hours = int(expected_hours.sum())
+    estimated_annual_kwh = (
+        yearly_data["load"].sum() * annual_hours / len(yearly_data) * 1000
+    )
+    average_population = yearly_data["population"].median()
+    if average_population <= 0:
+        return None
+
+    ratio = estimated_annual_kwh / average_population
+    ratio /= country_demand_per_capita
+    return float(ratio) if np.isfinite(ratio) and ratio > 0 else None
+
+
+def _get_regional_adjustment(
+    entity_code: str, country_demand_per_capita: pd.Series
+) -> float:
+    """Estimate a subdivision's per-capita ratio from hourly data.
+
+    For subdivisions with a current combined hourly demand file and a
+    population file, compare the measured annual demand per capita with
+    the country's annual demand per capita. The median of the latest
+    overlapping years is returned. Missing inputs or insufficiently
+    complete years leave the country's value unchanged.
+
+    Returns
+    -------
+    float
+        The adjustment to apply to the country's demand per capita.
+    """
+    if "_" not in entity_code:
+        return 1.0
+
+    measured = _get_regional_measurements(entity_code)
+    if measured is None:
+        return 1.0
+
+    country_values = {
+        int(cast(int, year)): float(value)
+        for year, value in country_demand_per_capita.items()
+        if pd.notna(value) and float(value) > 0
+    }
+    ratios: dict[int, float] = {}
+    for year, yearly_data in measured.groupby("_year"):
+        year_number = int(cast(int, year))
+        country_value = country_values.get(year_number)
+        if country_value is None:
+            continue
+        ratio = _get_annual_regional_ratio(
+            year_number, yearly_data, country_value
+        )
+        if ratio is not None:
+            ratios[year_number] = ratio
+
+    recent_ratios = (
+        pd.Series(ratios).sort_index().tail(REGIONAL_ADJUSTMENT_YEARS)
+    )
+    if recent_ratios.empty:
+        return 1.0
+
+    adjustment = float(recent_ratios.median())
+    logging.info(
+        f"Adjusting the annual electricity demand per capita of "
+        f"{entity_code} by {adjustment:.3f}, from measured demand."
+    )
+    return adjustment
 
 
 def get_historical_data() -> pd.DataFrame:
@@ -137,12 +301,13 @@ def run_data_retrieval(
         """
         Get the years and scenarios of a country or subdivision.
 
-        A subdivision has the data of its country. A year without data
-        between two years with data takes the value of the year before
-        it, with a warning, and the last value is carried forward up to
-        last year, as for the population and the GDP PPP per capita.
-        The projections start after the last historical year, from its
-        value.
+        A subdivision starts from the data of its country, adjusted by
+        its measured demand per capita when complete hourly measurements
+        are available. A year without data between two years with data
+        takes the value of the year before it, with a warning, and the
+        last value is carried forward up to last year, as for the
+        population and the GDP PPP per capita. The projections start
+        after the last historical year, from its value.
 
         Parameters
         ----------
@@ -162,13 +327,19 @@ def run_data_retrieval(
                 iso_alpha_3_code
             ],
         ).dropna()
+        regional_adjustment = _get_regional_adjustment(entity_code, with_data)
 
         years_up_to_last_with_data = list(
             range(int(with_data.index.min()), int(with_data.index.max()) + 1)
         )
-        historical_electricity_demand_per_capita = with_data.reindex(
-            utils.scenarios.extend_historical_years(years_up_to_last_with_data)
-        ).ffill()
+        historical_electricity_demand_per_capita = (
+            with_data.reindex(
+                utils.scenarios.extend_historical_years(
+                    years_up_to_last_with_data
+                )
+            ).ffill()
+            * regional_adjustment
+        )
         gap_years = sorted(
             set(years_up_to_last_with_data) - set(with_data.index)
         )

@@ -1,0 +1,12 @@
+# Annual indicator after combining hourly demand (see update_data.py).
+
+variable: annual_electricity_demand_per_capita
+electricity_data_source:
+code:
+file: example/codes.yaml
+year:
+start_year:
+end_year:
+scenario:
+weather_variable:
+climate_model:

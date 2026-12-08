@@ -59,6 +59,33 @@ def test_retrieval_of_each_data_source():
             )
 
 
+def test_regional_adjustment_runs_after_hourly_retrievals():
+    """Run the regional adjustment after hourly demand."""
+    steps = update_data.RETRIEVAL_STEPS
+    regional_steps = [
+        (index, step)
+        for index, step in enumerate(steps)
+        if step.config_file
+        in {
+            "retrieve_annual_electricity_demand_per_capita.yaml",
+            "retrieve_annual_electricity_demand_per_capita_after_hourly.yaml",
+        }
+    ]
+
+    assert [step.config_file for _, step in regional_steps] == [
+        "retrieve_annual_electricity_demand_per_capita.yaml",
+        "retrieve_annual_electricity_demand_per_capita_after_hourly.yaml",
+    ]
+    demand_indices = [
+        index
+        for index, step in enumerate(steps)
+        if step.config_file
+        and step.config_file.startswith("retrieve_electricity_demand_")
+    ]
+    assert demand_indices
+    assert max(demand_indices) < regional_steps[-1][0]
+
+
 def test_get_codes():
     """Test that the codes are the four countries of the example."""
     assert sorted(update_data.get_codes()) == ["CRI", "SGP", "TUR", "URY"]

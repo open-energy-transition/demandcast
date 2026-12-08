@@ -125,7 +125,11 @@ For each code of the data source, a retrieval of `electricity_demand`:
 [Electricity demand data](../concepts/electricity-demand.md) explains the stages, their files and columns, the cleaning and the combination.
 
 !!! tip
-    Retrieve `annual_electricity_demand_per_capita` and `population` for a code before its electricity demand. Without them, the cleaning skips the flags of years whose total looks wrong. You can add them later with `offline: true`.
+    Retrieve `annual_electricity_demand_per_capita` and `population` for a
+    code before its electricity demand. Without them, the cleaning skips the
+    flags of years whose total looks wrong. After the hourly demand is
+    combined, retrieve `annual_electricity_demand_per_capita` again to apply
+    measured subdivision adjustments.
 
 ### Raw data and versions
 
@@ -191,8 +195,9 @@ To retrieve everything for a new set of codes:
 
 1. `population` and `annual_electricity_demand_per_capita`, so the cleaning can check the annual demand.
 2. `electricity_demand`, once per data source of your codes.
-3. `gdp_ppp_per_capita`.
-4. `temperature`.
+3. `annual_electricity_demand_per_capita` again, so complete measured subdivision demand can adjust its values.
+4. `gdp_ppp_per_capita`.
+5. `temperature`.
 
 These retrievals fetch the gridded population, GDP PPP and weather they need, so you retrieve the gridded variables yourself only to prepare them in advance.
 

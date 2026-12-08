@@ -96,15 +96,19 @@ Past values:
 2. For each country, compute the ratio Ember / World Bank in every year that both have. The country's ratio is their median if there are at least 3 such years; otherwise it is the median ratio of the countries that have one.
 3. Take Ember's value where it exists, and elsewhere the World Bank's value times the ratio. This fills the years before 2000 and about 46 countries that Ember does not cover.
 4. The last value is carried forward up to last year.
-5. A subdivision gets the value of its country.
+5. A subdivision starts with the value of its country.
+6. If eligible hourly demand and population are available, estimate the subdivision's annual demand per capita from its measured load.
+7. Keep the median ratio to the country's value across up to the latest five overlapping years with at least 90% annual and 50% monthly coverage. If there is no usable year, keep the country's value.
 
 The two sources are not averaged, because an average of two definitions would jump wherever one is missing.
+
+The regional adjustment is applied to every past value and to the starting value of each projection. Country values stay unchanged. Retrieve regional population and hourly demand before the annual indicator so that the measurement files are available.
 
 Future values:
 
 1. Read the growth rates of `Final Energy|Electricity per capita` (% per year) from `IAM_regional_annual_electricity_demand_per_capita_growth.xlsx`, downloaded by hand from the SSP Database into `demandcast/retrievals/socio_economic_data_sources/manual_downloads/`.
 2. Each scenario has a rate for each of five world regions (`R5.2ASIA`, `R5.2LAM`, `R5.2MAF`, `R5.2OECD`, `R5.2REF`) for 2005, 2010, then every 10 years to 2090. `iam_regions_mapping.yaml`, next to the module, gives the region of each country; all countries of a region share its rates.
-3. Start from the value of last year, and multiply each year by (1 + rate / 100). The rate of a year is that of the last year of the file before it (the first rate for years up to the first year of the file).
+3. Start from the adjusted value of last year for a subdivision with a regional adjustment, or its original value otherwise. Multiply each year by (1 + rate / 100). The rate of a year is that of the last year of the file before it (the first rate for years up to the first year of the file).
 
 The growth rates leave out the losses, as the World Bank does. Applying them to Ember's value assumes that the share of the losses stays the same.
 
