@@ -47,7 +47,6 @@ import pandas as pd
 import retrievals.indicators
 import utils.catalogue
 import utils.scenarios
-import utils.time_series
 import utils.time_zones
 from retrievals.socio_economic_data_sources import ember, iiasa, world_bank
 
@@ -108,10 +107,12 @@ def _get_regional_measurements(entity_code: str) -> pd.DataFrame | None:
     times = pd.DatetimeIndex(measured.index)
     if times.tz is None:
         times = times.tz_localize("UTC")
-    local_times = times.tz_convert(time_zone)
+    local_interval_starts = (times - pd.Timedelta(hours=1)).tz_convert(
+        time_zone
+    )
     measured = measured.assign(
-        _year=utils.time_series.get_local_years(times, time_zone),
-        _month=local_times.month,
+        _year=local_interval_starts.year,
+        _month=local_interval_starts.month,
     )
     return measured
 

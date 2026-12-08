@@ -83,6 +83,11 @@ RETRIEVAL_STEPS = (
         )
         for data_source in ("adme", "ema", "epias", "grupoice")
     ),
+    run.Step(
+        "annual electricity demand per capita from the combined hourly data",
+        "retrieve.py",
+        "retrieve_annual_electricity_demand_per_capita_after_hourly.yaml",
+    ),
 )
 
 

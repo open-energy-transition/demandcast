@@ -355,6 +355,39 @@ def test_measured_regional_values_adjust_subdivision_only(monkeypatch):
     )
 
 
+def test_month_uses_local_interval_start_at_year_boundary(monkeypatch):
+    """Check year and month at a local New Year boundary."""
+    code = "IND_KL"
+    times = pd.date_range("2021-01-01 00:00", periods=2, freq="h", tz="UTC")
+    demand_path = utils.paths.get_electricity_demand_file("combined", code)
+    os.makedirs(os.path.dirname(demand_path), exist_ok=True)
+    pd.DataFrame(
+        {"Load (MW)": 100.0, "Eligible": True}, index=times
+    ).to_parquet(demand_path)
+
+    population_folder = utils.paths.get_indicator_folder("population")
+    os.makedirs(population_folder, exist_ok=True)
+    pd.DataFrame({"Population": 1000.0}, index=times).to_parquet(
+        os.path.join(population_folder, f"{code}.parquet")
+    )
+    monkeypatch.setattr(
+        annual_demand.utils.time_zones,
+        "get_time_zone",
+        lambda _code: UTC,
+    )
+
+    measured = annual_demand._get_regional_measurements(code)
+
+    assert measured is not None
+    first_interval = pd.Timestamp("2021-01-01 00:00", tz="UTC")
+    assert measured.loc[first_interval, "_year"] == 2020
+    assert measured.loc[first_interval, "_month"] == 12
+    assert (
+        measured.loc[first_interval + pd.Timedelta(hours=1), "_year"] == 2021
+    )
+    assert measured.loc[first_interval + pd.Timedelta(hours=1), "_month"] == 1
+
+
 def test_invalid_regional_measurements_are_ignored():
     """Skip regional data without valid fields and matching times."""
     code = "IND_KL"
