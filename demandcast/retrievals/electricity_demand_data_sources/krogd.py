@@ -33,6 +33,8 @@ import datetime as dt
 import json
 import logging
 import re
+from io import BytesIO
+from zipfile import ZipFile, is_zipfile
 
 import pandas as pd
 
@@ -262,6 +264,11 @@ def download_and_extract_data_for_request(
     -------
     electricity_demand_time_series : pandas.Series
         The electricity demand time series in MW.
+
+    Raises
+    ------
+    ValueError
+        If a ZIP archive does not contain exactly one CSV file.
     """
     first_day, last_day, file_id = version
     logging.info(
@@ -270,10 +277,28 @@ def download_and_extract_data_for_request(
     )
 
     _check_download_limit(file_id)
-    # The file is in the Korean code page 949, with empty rows.
-    dataset = utils.fetcher.fetch_dataframe(
-        get_url(file_id), "csv", csv_kwargs={"encoding": "cp949"}
+    # The portal can return the CSV in a ZIP archive without a .zip URL.
+    response = utils.fetcher.fetch_response(
+        get_url(file_id), timeout=utils.fetcher.FILE_TIMEOUT
     )
+    content = BytesIO(response.content)
+    if is_zipfile(content):
+        content.seek(0)
+        with ZipFile(content) as archive:
+            csv_files = [
+                name
+                for name in archive.namelist()
+                if name.lower().endswith(".csv")
+            ]
+            if len(csv_files) != 1:
+                raise ValueError(
+                    "The KROGD archive must contain exactly one CSV file."
+                )
+            with archive.open(csv_files[0]) as csv_file:
+                dataset = pd.read_csv(csv_file, encoding="cp949")
+    else:
+        content.seek(0)
+        dataset = pd.read_csv(content, encoding="cp949")
     dataset = dataset.dropna(subset=[dataset.columns[0]])
 
     # The columns after the date are the hours ending from 1시 to 24시.
@@ -282,13 +307,15 @@ def download_and_extract_data_for_request(
     )
 
     # The starts of the hours.
+    hour_endings = (
+        dataset.iloc[:, 1]
+        .astype(str)
+        .str.replace("시", "", regex=False)
+        .str.replace(":00", "", regex=False)
+        .astype(int)
+    )
     index = pd.to_datetime(
-        dataset.iloc[:, 0].astype(str)
-        + " "
-        + (
-            dataset.iloc[:, 1].astype(str).str.replace("시", "").astype(int)
-            - 1
-        ).astype(str),
+        dataset.iloc[:, 0].astype(str) + " " + (hour_endings - 1).astype(str),
         format="%Y-%m-%d %H",
     )
 

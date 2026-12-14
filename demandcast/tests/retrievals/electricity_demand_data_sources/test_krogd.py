@@ -8,6 +8,8 @@ Description:
 
 import datetime as dt
 import logging
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import pandas as pd
 import pytest
@@ -108,6 +110,42 @@ def test_download_and_extract_data_for_request(
     assert "from 2024-01-01 to 2024-12-31" in caplog.text
     # The times mark the end of each hour, and the empty rows at the end
     # of the file are left out.
+    assert_demand(
+        time_series,
+        "Asia/Seoul",
+        {
+            "2023-12-31 16:00": 60000.5,
+            "2023-12-31 17:00": 59000.25,
+            "2024-01-01 15:00": 65000.75,
+        },
+    )
+
+
+def test_download_and_extract_zipped_data_for_request(
+    fake_downloads, assert_demand, tmp_path
+):
+    """Read the CSV inside the ZIP archive returned by the portal."""
+    fake_downloads.serve(LIMIT_URL, "krogd_limit.json", method="POST")
+    archive_path = tmp_path / "krogd_2024.zip"
+    csv_path = Path(__file__).parent / "fixtures" / "krogd_2024.csv"
+    csv_text = csv_path.read_text(encoding="cp949")
+    csv_text = csv_text.replace("1시", "1:00")
+    csv_text = csv_text.replace("2시", "2:00")
+    csv_text = csv_text.replace("24시", "24:00")
+    with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr("description.pdf", b"%PDF-1.4\n")
+        archive.writestr("demand.csv", csv_text.encode("cp949"))
+    fake_downloads.serve(krogd.get_url("FILE_000000003092319"), archive_path)
+
+    time_series = krogd.download_and_extract_data_for_request(
+        (
+            pd.Timestamp("2024-01-01"),
+            pd.Timestamp("2024-12-31"),
+            "FILE_000000003092319",
+        ),
+        "KOR",
+    )
+
     assert_demand(
         time_series,
         "Asia/Seoul",
