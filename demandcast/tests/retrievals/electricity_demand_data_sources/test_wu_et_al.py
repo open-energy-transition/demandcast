@@ -62,7 +62,11 @@ def _real_columns() -> list[str]:
 def test_download_and_extract_data(
     fake_downloads, assert_demand, tmp_path, code, number
 ):
-    """Test that each province has its column, at its times in China."""
+    """
+    Test that each province has its column, at its times in China.
+
+    All its demand is marked as modelled.
+    """
     file_path = tmp_path / "wu_et_al.csv"
     _write_wu_et_al_file(file_path, _real_columns())
     fake_downloads.serve(wu_et_al.get_url(), file_path)
@@ -73,13 +77,14 @@ def test_download_and_extract_data(
     # first column named "HB", Hubei the second.
     assert len(result) == 8760
     assert_demand(
-        result.iloc[np.array([0, -1])],
+        result["Load (MW)"].iloc[np.array([0, -1])],
         "Asia/Shanghai",
         {
             "2017-12-31 17:00": 1000.5 * number,
             "2018-12-31 16:00": 1000.5 * number + 8759,
         },
     )
+    assert result["Modelled share"].eq(1).all()
 
 
 def test_download_and_extract_data_with_other_columns(

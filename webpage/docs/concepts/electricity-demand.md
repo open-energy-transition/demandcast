@@ -205,7 +205,7 @@ The combined series keeps all its hours and marks which can train the models.
 
 Hours whose definition is `excluded`, `unknown` or `partial` stay eligible. Most system operators measure the demand on their transmission network, and in most countries embedded generation is too small to change the shape of the demand. Where it does, the midday dip flag finds it as it grows, and its review makes the season net demand. Generation already left out in the first years of a series, as in California, is known only from the `Definition` column.
 
-Hours that a source modelled stay eligible too: the `Modelled share` column only marks them. It is empty for a source that does not say which values it modelled, also if it modelled all of them, such as `wu_et_al`.
+Hours that a source modelled stay eligible too: the `Modelled share` column only marks them. It is 1 in all the hours of a source that modelled all its data, such as `wu_et_al`, and empty for a source that does not say which values it modelled.
 
 `assemble.py` leaves out the hours that are not eligible before it checks the coverage of each year, and logs how many it left out (see the [assembly guide](../guides/assemble.md)).
 
