@@ -76,7 +76,7 @@ The combination ranks the sources of a code with `definition`, `compiled`, `repu
 | `nbpower` | NB Power (New Brunswick) | `CAN_NB` | 2019–today | 1 h | unknown | – | The current month is not in the archive yet. |
 | `nea` | Nepal Electricity Authority, on Open Data Nepal | `NPL_INPS` | 2017–2018 | 1 h, some 30 min | unknown | – | One year of the Bikram Sambat calendar. |
 | `neso` | National Energy System Operator (Great Britain) | `GBR_GB` | 2001–today | 30 min | excluded; added from 2007-10-28 | – | Adds NESO's embedded wind and solar estimate. |
-| `ngcp` | National Grid Corporation of the Philippines | 7 grids of `PHL` | 2013–2025 | 1 h | unknown | – | One Excel file, one sheet per grid. |
+| `ngcp` | National Grid Corporation of the Philippines | 7 grids of `PHL` | 2013–2026 | 1 h | unknown | – | One Excel file, one sheet per grid. |
 | `niti` | NITI Aayog, India Climate and Energy Dashboard | 32 subdivisions of `IND` | 2017–2026 | 1 h | excluded | Files `NIT*` (Excel) | Download a year and two states at a time, behind a reCAPTCHA. |
 | `ntdc` | National Transmission & Despatch Company (Pakistan), Zenodo copy | `PAK_NTDC` | 2015–2020 | 1 h | excluded | – | Corrects the dates around midnight and the hours that slip in 2019. |
 | `occto` | Organization for Cross-regional Coordination of Transmission Operators (Japan) | 10 areas of `JPN` | 2016–today | 1 h | partial | – | Compiled. |
