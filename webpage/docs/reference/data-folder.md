@@ -72,7 +72,7 @@ All files are in `electricity_demand/` and are written by `retrieve.py` (`variab
 |---|---|---|
 | `raw/<source>/manifest.json` | The requests of each code and the versions of their responses, with the dates of the first and last retrievals that got them. API keys and passwords are hidden. | `retrieve.py`, to process the data again without downloading it |
 | `raw/<source>/files/<sha256>` | Each response, named by its SHA-256 checksum, so that identical responses are stored once | `retrieve.py` |
-| `raw/manual_downloads/<prefix>*` | Files you download by hand, for the sources without an automated download (`eskom` and `niti`) | `retrieve.py` |
+| `raw/manual_downloads/<prefix>*` | Files you download by hand, for the sources without an automated download (`cnd`, `eskom`, `niti`, `oluwole_et_al` and `sonelgaz`) | `retrieve.py` |
 | `processed/<code>_<source>.parquet` | The demand of one source for one code, in MW, at the source's resolution, in UTC, with the date each value was first retrieved | The cleaning |
 | `cleaned/<code>_<source>.parquet` | The hourly cleaned demand | The combination, `check.py` (`check: flags`) |
 | `cleaned/<code>_<source>_removed.parquet` | The periods that the cleaning removed, with the rule that removed them | You |

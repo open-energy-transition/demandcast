@@ -104,7 +104,7 @@ A source fails if the download or the parsing raises an error, if it has not ans
 | Data too old | A website that stopped publishing | Latest value older than `maximum_age_days`, for a source whose `end_date` is `today` |
 | Data after the end date | An out-of-date YAML file | Values more than 7 days after `end_date` (yearly files often include the first hours of the next year) |
 
-The sources whose files you download by hand (`eskom`, `niti`) are always skipped, with the reason "Its files are downloaded manually."
+The sources whose files you download by hand (`cnd`, `eskom`, `niti`, `oluwole_et_al` and `sonelgaz`) are always skipped, with the reason "Its files are downloaded manually."
 
 ### The report
 

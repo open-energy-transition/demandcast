@@ -3,20 +3,17 @@ License: AGPL-3.0.
 
 Description:
 
-    Tests for the retrieval of electricity demand data from Sonelgaz.
+    Tests for the retrieval of electricity demand data from Sonelgaz,
+    from a manually downloaded file.
 """
 
 import pandas as pd
+import pytest
 
 from retrievals.electricity_demand_data_sources import sonelgaz
 
-URL = (
-    "https://data.mendeley.com/public-files/datasets/z5x2d3mhw7/files/"
-    "049d33a5-6d4f-465a-8a65-b613487eb1c9/file_downloaded"
-)
 
-
-def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
+def test_download_and_extract_data(manual_downloads_folder, assert_demand):
     """Test that the hours of each day are read from the first sheet."""
     # Each row is a day, with the load of the hours "1h" to "24h". The
     # file repeats some days of 2019 with the same values, such as 10
@@ -29,7 +26,7 @@ def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
         ],
         columns=[f"{hour}h" for hour in range(1, 25)],
     )
-    file_path = tmp_path / "Algeria load.xlsx"
+    file_path = manual_downloads_folder / "SON_BDD_E.xlsx"
     with pd.ExcelWriter(file_path) as writer:
         pd.concat([pd.DataFrame({"Date": days}), loads], axis=1).to_excel(
             writer, sheet_name="Feuil1", index=False
@@ -37,7 +34,6 @@ def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
         pd.concat(
             [pd.DataFrame({"Date": days}), loads.astype(int)], axis=1
         ).to_excel(writer, sheet_name="Feuil3", index=False)
-    fake_downloads.serve(URL, file_path)
 
     time_series = sonelgaz.download_and_extract_data_for_request(None, "DZA")
 
@@ -62,3 +58,10 @@ def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
             )
         ),
     )
+
+
+@pytest.mark.usefixtures("manual_downloads_folder")
+def test_download_and_extract_data_without_files():
+    """Test that the error says where to put the downloaded file."""
+    with pytest.raises(FileNotFoundError, match="named starting with 'SON'"):
+        sonelgaz.download_and_extract_data_for_request(None, "DZA_RIN")

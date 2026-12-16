@@ -3,22 +3,19 @@ License: AGPL-3.0.
 
 Description:
 
-    Tests for the retrieval of electricity demand data from CND.
+    Tests for the retrieval of electricity demand data from CND, from
+    a manually downloaded file.
 """
 
 import pandas as pd
+import pytest
 
 from retrievals.electricity_demand_data_sources import cnd
 
-URL = (
-    "https://data.mendeley.com/public-files/datasets/tcmmj4t6f4/files/"
-    "1b23f797-b28e-445b-85ef-e8c773922a23/file_downloaded"
-)
 
-
-def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
+def test_download_and_extract_data(manual_downloads_folder, assert_demand):
     """Test that the real load of the post-dispatch report is read."""
-    file_path = tmp_path / "file_downloaded.xlsx"
+    file_path = manual_downloads_folder / "CND_Post-dispatch.xlsx"
     pd.DataFrame(
         {
             "Fecha Hora": pd.to_datetime(
@@ -32,7 +29,6 @@ def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
             "Generación": [990.0, 970.5, 1300.25],
         }
     ).to_excel(file_path, sheet_name="Post-dispatch Query", index=False)
-    fake_downloads.serve(URL, file_path)
 
     time_series = cnd.download_and_extract_data_for_request(None, "PAN")
 
@@ -48,3 +44,10 @@ def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
             "2020-08-01 05:00": 1200.125,
         },
     )
+
+
+@pytest.mark.usefixtures("manual_downloads_folder")
+def test_download_and_extract_data_without_files():
+    """Test that the error says where to put the downloaded file."""
+    with pytest.raises(FileNotFoundError, match="named starting with 'CND'"):
+        cnd.download_and_extract_data_for_request(None, "PAN_SIN")

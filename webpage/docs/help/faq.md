@@ -76,9 +76,9 @@ Each variable uses its own scenario names: `SSP2` for population and GDP, `SSP2-
 
 Without year options, it retrieves 1990 to 2100 for every climate model and scenario. Always set `year`, or `start_year` and `end_year`. The CDS can also queue requests for hours; `reanalysis_source: arco` avoids the queue for past years.
 
-### Eskom or NITI Aayog fails with `FileNotFoundError`.
+### A data source fails with `FileNotFoundError`.
 
-These sources need files downloaded by hand into `data/electricity_demand/raw/manual_downloads/`. Keep the older files next to the newer ones. See [Retrieve data](../guides/retrieve.md#files-downloaded-by-hand).
+`cnd`, `eskom`, `niti`, `oluwole_et_al` and `sonelgaz` need files downloaded by hand into `data/electricity_demand/raw/manual_downloads/`. Keep the older files next to the newer ones. See [Retrieve data](../guides/retrieve.md#files-downloaded-by-hand).
 
 ### TEPCO fails with HTTP 403.
 

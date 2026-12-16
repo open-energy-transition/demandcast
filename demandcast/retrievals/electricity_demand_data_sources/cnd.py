@@ -3,10 +3,11 @@ License: AGPL-3.0.
 
 Description:
 
-    This module retrieves the electricity demand data of Panama from a
+    This module reads the electricity demand data of Panama from a
     dataset on Mendeley Data with the data of the Centro Nacional de
-    Despacho (CND). The data is retrieved all at once, from the file of
-    the daily post-dispatch reports.
+    Despacho (CND). Its file of the daily post-dispatch reports,
+    Post-dispatch.xlsx, is downloaded manually, since the website
+    refuses automated downloads of its files.
 
     The file gives the hourly load ("Carga Real"), generation, imports
     and exports in MW, at the start of each hour in the time of Panama,
@@ -33,8 +34,8 @@ def get_available_requests(
     """
     Get the available requests.
 
-    The data is retrieved all at once, so there is a single request,
-    without parameters.
+    The data is read at once from the file downloaded manually, so there
+    is a single request, without parameters.
 
     Parameters
     ----------
@@ -55,21 +56,21 @@ def get_available_requests(
 
 def get_url() -> str:
     """
-    Get the URL of the electricity demand data on Mendeley Data.
+    Get the URL of the page of the dataset on Mendeley Data.
 
     Returns
     -------
     str
-        The URL of the electricity demand data.
+        The URL of the page, from which the file is downloaded.
     """
-    return "https://data.mendeley.com/public-files/datasets/tcmmj4t6f4/files/1b23f797-b28e-445b-85ef-e8c773922a23/file_downloaded"
+    return "https://data.mendeley.com/datasets/tcmmj4t6f4/1"
 
 
 def download_and_extract_data_for_request(
     request: None, code: str
 ) -> pd.Series:
     """
-    Download and extract electricity demand data.
+    Extract electricity demand data from the file downloaded manually.
 
     Parameters
     ----------
@@ -83,9 +84,13 @@ def download_and_extract_data_for_request(
     electricity_demand_time_series : pandas.Series
         The electricity demand time series in MW.
     """
-    url = get_url()
-
-    dataset = utils.fetcher.fetch_dataframe(url, "excel")
+    dataset = utils.fetcher.read_manual_files(
+        data_source_name="CND",
+        url=get_url(),
+        prefix="CND",
+        read_file=pd.read_excel,
+        access=" (the file Post-dispatch.xlsx)",
+    )
 
     electricity_demand_time_series = pd.Series(
         dataset["Carga Real"].values,
