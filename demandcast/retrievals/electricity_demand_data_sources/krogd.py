@@ -22,9 +22,12 @@ Description:
     asks to solve a CAPTCHA, and the module stops with an error instead
     of downloading.
 
-    The files give the demand in MWh of each hour, at the generation
-    side and provisional, by date and hour ending from 1시 to 24시 in
-    the time of Korea, which has no daylight saving time.
+    The file of a version is a CSV file, or a ZIP archive with the CSV
+    file and a guide to the data. It gives the demand in MWh of each
+    hour, at the generation side and provisional, by date and hour
+    ending from 1 to 24 in the time of Korea, which has no daylight
+    saving time. The columns of the hours are named from 1시 to 24시, or
+    from 1:00 to 24:00:00.
 
     Source: https://www.data.go.kr/data/15065266/fileData.do
 """
@@ -33,6 +36,8 @@ import datetime as dt
 import json
 import logging
 import re
+from io import BytesIO
+from zipfile import ZipFile, is_zipfile
 
 import pandas as pd
 
@@ -176,7 +181,9 @@ def _read_versions() -> dict[str, str]:
                 "publicDataHistSn": version_number,
             },
         )
-        version_file_id = re.search(r"'(FILE_\d+)', '\d+', 'csv'", details)
+        version_file_id = re.search(
+            r"'(FILE_\d+)', '\d+', '(?:csv|zip)'", details
+        )
         if version_file_id is not None:
             versions[date] = version_file_id.group(1)
 
@@ -262,6 +269,16 @@ def download_and_extract_data_for_request(
     -------
     electricity_demand_time_series : pandas.Series
         The electricity demand time series in MW.
+
+    Raises
+    ------
+    ValueError
+        If a ZIP archive does not contain exactly one CSV file.
+
+    Notes
+    -----
+    The URL of a file does not say whether it is a CSV file or a ZIP
+    archive, so its content is checked.
     """
     first_day, last_day, file_id = version
     logging.info(
@@ -270,25 +287,44 @@ def download_and_extract_data_for_request(
     )
 
     _check_download_limit(file_id)
-    # The file is in the Korean code page 949, with empty rows.
-    dataset = utils.fetcher.fetch_dataframe(
-        get_url(file_id), "csv", csv_kwargs={"encoding": "cp949"}
+    response = utils.fetcher.fetch_response(
+        get_url(file_id), timeout=utils.fetcher.FILE_TIMEOUT
     )
+    content = BytesIO(response.content)
+    if is_zipfile(content):
+        content.seek(0)
+        with ZipFile(content) as archive:
+            csv_files = [
+                name
+                for name in archive.namelist()
+                if name.lower().endswith(".csv")
+            ]
+            if len(csv_files) != 1:
+                raise ValueError(
+                    "The KROGD archive must contain exactly one CSV file."
+                )
+            with archive.open(csv_files[0]) as csv_file:
+                dataset = pd.read_csv(csv_file, encoding="cp949")
+    else:
+        content.seek(0)
+        dataset = pd.read_csv(content, encoding="cp949")
     dataset = dataset.dropna(subset=[dataset.columns[0]])
 
-    # The columns after the date are the hours ending from 1시 to 24시.
+    # The columns after the date are the hours, named by their ends.
     dataset = dataset.melt(
         id_vars=dataset.columns[0], var_name="Hour", value_name="Value"
     )
 
     # The starts of the hours.
+    hour_endings = (
+        dataset.iloc[:, 1]
+        .astype(str)
+        .str.replace("시", "", regex=False)
+        .str.replace(":00", "", regex=False)
+        .astype(int)
+    )
     index = pd.to_datetime(
-        dataset.iloc[:, 0].astype(str)
-        + " "
-        + (
-            dataset.iloc[:, 1].astype(str).str.replace("시", "").astype(int)
-            - 1
-        ).astype(str),
+        dataset.iloc[:, 0].astype(str) + " " + (hour_endings - 1).astype(str),
         format="%Y-%m-%d %H",
     )
 
