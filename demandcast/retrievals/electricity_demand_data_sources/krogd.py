@@ -22,9 +22,12 @@ Description:
     asks to solve a CAPTCHA, and the module stops with an error instead
     of downloading.
 
-    The files give the demand in MWh of each hour, at the generation
-    side and provisional, by date and hour ending from 1시 to 24시 in
-    the time of Korea, which has no daylight saving time.
+    The file of a version is a CSV file, or a ZIP archive with the CSV
+    file and a guide to the data. It gives the demand in MWh of each
+    hour, at the generation side and provisional, by date and hour
+    ending from 1 to 24 in the time of Korea, which has no daylight
+    saving time. The columns of the hours are named from 1시 to 24시, or
+    from 1:00 to 24:00:00.
 
     Source: https://www.data.go.kr/data/15065266/fileData.do
 """
@@ -178,7 +181,9 @@ def _read_versions() -> dict[str, str]:
                 "publicDataHistSn": version_number,
             },
         )
-        version_file_id = re.search(r"'(FILE_\d+)', '\d+', 'csv'", details)
+        version_file_id = re.search(
+            r"'(FILE_\d+)', '\d+', '(?:csv|zip)'", details
+        )
         if version_file_id is not None:
             versions[date] = version_file_id.group(1)
 
@@ -269,6 +274,11 @@ def download_and_extract_data_for_request(
     ------
     ValueError
         If a ZIP archive does not contain exactly one CSV file.
+
+    Notes
+    -----
+    The URL of a file does not say whether it is a CSV file or a ZIP
+    archive, so its content is checked.
     """
     first_day, last_day, file_id = version
     logging.info(
@@ -277,7 +287,6 @@ def download_and_extract_data_for_request(
     )
 
     _check_download_limit(file_id)
-    # The portal can return the CSV in a ZIP archive without a .zip URL.
     response = utils.fetcher.fetch_response(
         get_url(file_id), timeout=utils.fetcher.FILE_TIMEOUT
     )
@@ -301,7 +310,7 @@ def download_and_extract_data_for_request(
         dataset = pd.read_csv(content, encoding="cp949")
     dataset = dataset.dropna(subset=[dataset.columns[0]])
 
-    # The columns after the date are the hours ending from 1시 to 24시.
+    # The columns after the date are the hours, named by their ends.
     dataset = dataset.melt(
         id_vars=dataset.columns[0], var_name="Hour", value_name="Value"
     )
