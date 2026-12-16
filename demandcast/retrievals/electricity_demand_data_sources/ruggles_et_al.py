@@ -156,9 +156,16 @@ def download_and_extract_data_for_request(
 
     Returns
     -------
-    pandas.DataFrame
+    electricity_demand_time_series : pandas.DataFrame
         The electricity demand time series in MW ("Load (MW)"), and the
         share of it that the authors modelled ("Modelled share").
+
+    Notes
+    -----
+    An hour without the value of a balancing authority has no demand, as
+    the sum of the others is not that of the region. Such is the last
+    hour of the period in which the times of CISO are one hour late,
+    which has no value once they are corrected.
     """
     demand = {}
     modelled = {}
@@ -173,7 +180,6 @@ def download_and_extract_data_for_request(
             },
         )
         if balancing_authority == "CISO":
-            # The last late hour has no value after the correction.
             times = pd.DatetimeIndex(dataset.index)
             dataset.index = times.where(
                 times >= CISO_LATE_END, times - pd.Timedelta(hours=1)
@@ -184,7 +190,6 @@ def download_and_extract_data_for_request(
             dataset["category"] != REPORTED, 0.0
         )
 
-    # An hour without the value of a balancing authority has no sum.
     region_demand = pd.DataFrame(demand).sum(axis=1, skipna=False)
     return pd.DataFrame(
         {

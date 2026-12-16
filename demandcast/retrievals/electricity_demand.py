@@ -333,8 +333,10 @@ def _retrieve_data(
     Returns
     -------
     pandas.DataFrame | None
-        The processed electricity demand ("Load (MW)") with the date of
-        its version ("Retrieved"), or None if no request has data.
+        The processed electricity demand ("Load (MW)") with the share
+        of it that the data source modelled ("Modelled share"), if the
+        source tells it, and the date of its version ("Retrieved"), or
+        None if no request has data.
 
     Raises
     ------
@@ -637,8 +639,9 @@ def _save_data(
     Parameters
     ----------
     processed : pandas.DataFrame
-        The electricity demand in MW ("Load (MW)") and the date of its
-        version ("Retrieved").
+        The electricity demand in MW ("Load (MW)"), the share of it that
+        the data source modelled ("Modelled share"), if the source tells
+        it, and the date of its version ("Retrieved").
     code : str
         The code of the country or subdivision.
     data_source : str

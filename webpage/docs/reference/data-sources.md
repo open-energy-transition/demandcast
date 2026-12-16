@@ -84,7 +84,7 @@ The combination ranks the sources of a code with `definition`, `compiled`, `repu
 | `ons` | Operador Nacional do Sistema Elétrico (Brazil) | 9 subdivisions of `BRA` | 2000–today | 1 h | excluded; included from 2023-04-29 | – | One entity per area of the North and South-East subsystems. |
 | `pgcb` | Power Grid Bangladesh | `BGD` | 2014–today | 1 h | excluded | – | One report a day: all the data takes a few hours. |
 | `pucsl` | Public Utilities Commission of Sri Lanka | `LKA` | 2023–today | 15 min | excluded; included from 2025-07-11 | – | Sum of the dispatch of the plants; up to an hour for all data. |
-| `ruggles_et_al` | Ruggles et al., on GitHub (EIA data) | 13 regions of `USA` | 2015–2020 | 1 h | excluded | – | Compiled. The authors model the missing and anomalous values, which `Modelled share` marks. Corrects the one-hour delay of CAISO in `USA_CAL` until 2016-09-12. |
+| `ruggles_et_al` | Ruggles et al., on GitHub (EIA data) | 13 regions of `USA` | 2015–2020 | 1 h | excluded | – | Compiled; republishes `eia`. The authors model the missing and anomalous values, which `Modelled share` marks. Corrects the one-hour delay of CAISO in `USA_CAL` until 2016-09-12. |
 | `so_ups` | System Operator of the Unified Energy System of Russia | 7 subdivisions of `RUS` | 2001–today | 1 h | unknown | – | One request a day, at least 3 seconds apart: slow. |
 | `sonelgaz` | Sonelgaz (Algeria), on Mendeley Data | `DZA_RIN` | 2008–2020 | 1 h | unknown | `MENDELEY_CLIENT_ID`, `MENDELEY_CLIENT_PASSWORD` | Values divided by 125/148 to get MW. |
 | `taipower` | Taipower (Taiwan), on Zenodo | `TWN` | 2017–2022 | 10 min | unknown | – | Sum of four areas. |

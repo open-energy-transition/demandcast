@@ -48,61 +48,24 @@ def serve(fake_downloads, tmp_path):
     return serve_file
 
 
-def test_download_and_extract_data(serve, assert_demand):
-    """Test that the demand is the sum of the balancing authorities."""
-    serve(
-        "SWPP",
-        {
-            "2015-07-02 00:00:00": ("30000", "OKAY", 30000),
-            "2015-07-02 01:00:00": ("31000", "OKAY", 31000),
-        },
-    )
-    serve(
-        "SPA",
-        {
-            "2015-07-02 00:00:00": ("60", "OKAY", 60),
-            "2015-07-02 01:00:00": ("70", "OKAY", 70),
-        },
-    )
+def test_download_and_extract_data(fake_downloads, assert_demand):
+    """
+    Test that the demand is the sum of the balancing authorities.
 
-    dataset = ruggles_et_al.download_and_extract_data_for_request(
-        None, "USA_CENT"
+    The modelled values are kept, with their share of the demand. An
+    anomalous value counts as modelled also when the value that replaces
+    it is the same, as that of the first hour.
+    """
+    fake_downloads.serve(
+        ruggles_et_al.get_url("SOCO"), "ruggles_et_al_soco.csv"
     )
-
-    # The times of the files are the ends of the hours in UTC.
-    assert_demand(
-        dataset["Load (MW)"],
-        "UTC",
-        {"2015-07-02 00:00": 30060, "2015-07-02 01:00": 31070},
-    )
-    assert dataset["Modelled share"].tolist() == [0, 0]
-
-
-def test_modelled_share(serve, assert_demand):
-    """Test that the modelled values are kept, with their share."""
-    serve(
-        "SOCO",
-        {
-            "2016-01-01 00:00:00": ("950", "OKAY", 950),
-            "2016-01-01 01:00:00": ("MISSING", "MISSING", 900),
-            "2016-01-01 02:00:00": ("EMPTY", "MISSING", 960),
-        },
-    )
-    serve(
-        "AEC",
-        {
-            # An anomalous value is modelled, also when the value that
-            # replaces it is the same.
-            "2016-01-01 00:00:00": ("50", "IDENTICAL_RUN", 50),
-            "2016-01-01 01:00:00": ("100", "OKAY", 100),
-            "2016-01-01 02:00:00": ("9000", "GLOBAL_DEM", 40),
-        },
-    )
+    fake_downloads.serve(ruggles_et_al.get_url("AEC"), "ruggles_et_al_aec.csv")
 
     dataset = ruggles_et_al.download_and_extract_data_for_request(
         None, "USA_SE"
     )
 
+    # The times of the files are the ends of the hours in UTC.
     assert_demand(
         dataset["Load (MW)"],
         "UTC",
@@ -110,9 +73,10 @@ def test_modelled_share(serve, assert_demand):
             "2016-01-01 00:00": 1000,
             "2016-01-01 01:00": 1000,
             "2016-01-01 02:00": 1000,
+            "2016-01-01 03:00": 1000,
         },
     )
-    assert dataset["Modelled share"].tolist() == [0.05, 0.9, 1]
+    assert dataset["Modelled share"].tolist() == [0.05, 0.9, 1, 0]
 
 
 def test_hour_without_a_balancing_authority(serve):

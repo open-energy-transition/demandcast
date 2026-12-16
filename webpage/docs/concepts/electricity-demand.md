@@ -40,7 +40,7 @@ An older version whose values a new download repeats unchanged is removed from t
 |---|---|
 | `Time (UTC)` (index) | End of the interval, UTC without time zone |
 | `Load (MW)` | Average demand over the interval |
-| `Modelled share` | The share of the demand, from 0 to 1, that the source modelled instead of measuring it, such as to fill missing values; only for the sources that say it |
+| `Modelled share` | The share of the demand, from 0 to 1, that the source modelled instead of measuring it, such as to fill missing values; only if the source says it |
 | `Retrieved` | When the version of this value was first retrieved, such as `2026-10-19T13:09:10Z` |
 
 ## Gross and net demand

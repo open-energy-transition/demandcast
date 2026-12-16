@@ -201,6 +201,33 @@ def _read_cleaned_data(code: str) -> dict[str, pd.Series]:
     return cleaned
 
 
+def _read_modelled_shares(code: str) -> dict[str, pd.Series]:
+    """
+    Read how much of the demand of a code its data sources modelled.
+
+    Parameters
+    ----------
+    code : str
+        The code of the country or subdivision.
+
+    Returns
+    -------
+    dict[str, pandas.Series]
+        The share of the cleaned electricity demand of each hour that
+        the data source modelled, of each data source that tells it.
+    """
+    shares = {}
+    for data_source in utils.data_sources.get_data_sources_of(code):
+        file_path = utils.paths.get_electricity_demand_file(
+            "cleaned", code, data_source
+        )
+        if os.path.exists(file_path):
+            cleaned = pd.read_parquet(file_path)
+            if utils.columns.MODELLED_SHARE in cleaned:
+                shares[data_source] = cleaned[utils.columns.MODELLED_SHARE]
+    return shares
+
+
 def _get_definitions(
     code: str, data_source: str, times: pd.DatetimeIndex
 ) -> np.ndarray:
@@ -502,33 +529,6 @@ def _get_hours_to_fill(
     long_gap = np.zeros(len(missing), dtype=bool)
     long_gap[inside] = gaps > SHORTEST_GAP
     return missing[~inside | long_gap]
-
-
-def _read_modelled_shares(code: str) -> dict[str, pd.Series]:
-    """
-    Read how much of the demand of a code its data sources modelled.
-
-    Parameters
-    ----------
-    code : str
-        The code of the country or subdivision.
-
-    Returns
-    -------
-    dict[str, pandas.Series]
-        The share of the cleaned electricity demand of each hour that
-        the data source modelled, of each data source that tells it.
-    """
-    shares = {}
-    for data_source in utils.data_sources.get_data_sources_of(code):
-        file_path = utils.paths.get_electricity_demand_file(
-            "cleaned", code, data_source
-        )
-        if os.path.exists(file_path):
-            cleaned = pd.read_parquet(file_path)
-            if utils.columns.MODELLED_SHARE in cleaned:
-                shares[data_source] = cleaned[utils.columns.MODELLED_SHARE]
-    return shares
 
 
 def _combine(
