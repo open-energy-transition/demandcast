@@ -9,15 +9,18 @@ Description:
 
 import pandas as pd
 
+import utils.mendeley
 from retrievals.electricity_demand_data_sources import oluwole_et_al
 
 URL = (
-    "https://data.mendeley.com/public-files/datasets/pxvdm26rn7/files/"
-    "140d6dcc-90fb-4fa6-8e98-a91379b1ad60/file_downloaded"
+    "https://api.mendeley.com/datasets/pxvdm26rn7/files/"
+    "140d6dcc-90fb-4fa6-8e98-a91379b1ad60/file_downloaded?version=2"
 )
 
 
-def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
+def test_download_and_extract_data(
+    fake_downloads, assert_demand, tmp_path, monkeypatch
+):
     """Test that the unsuppressed demand is read on whole hours."""
     file_path = tmp_path / "Nigeria demand.xlsx"
     with pd.ExcelWriter(file_path) as writer:
@@ -43,11 +46,14 @@ def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
             writer, sheet_name="Demand Timeseries", startrow=3, index=False
         )
     fake_downloads.serve(URL, file_path)
+    headers = {"Authorization": "Bearer test-token"}
+    monkeypatch.setattr(utils.mendeley, "get_headers", lambda: headers)
 
     time_series = oluwole_et_al.download_and_extract_data_for_request(
         None, "NGA"
     )
 
+    assert fake_downloads.requests[0][2]["headers"] == headers
     # From April, the times of the file are 1 or 2 ms before the start
     # of the hours. They are rounded, and move one hour later to mark
     # the ends of the hours, in Lagos (UTC+1).

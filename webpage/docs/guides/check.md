@@ -81,7 +81,7 @@ A code with history but no projections, such as Kosovo, is retrieved and used fo
 
 The websites of the data sources change their addresses, formats and access rules, and some stop publishing. The tests cannot notice it, because they read synthetic files. The live check downloads one sample of each data source and checks it.
 
-Set the keys and accounts of `entsoe`, `eia`, `epias` and `isone` first (see [API keys and accounts](retrieve.md#api-keys-and-accounts)): a source whose key is missing fails.
+Set the keys and accounts of `entsoe`, `eia`, `epias`, `isone` and Mendeley first (see [API keys and accounts](retrieve.md#api-keys-and-accounts)): a source whose key is missing fails.
 
 ### What it checks
 

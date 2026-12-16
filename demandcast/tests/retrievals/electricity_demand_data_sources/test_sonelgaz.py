@@ -8,15 +8,18 @@ Description:
 
 import pandas as pd
 
+import utils.mendeley
 from retrievals.electricity_demand_data_sources import sonelgaz
 
 URL = (
-    "https://data.mendeley.com/public-files/datasets/z5x2d3mhw7/files/"
-    "049d33a5-6d4f-465a-8a65-b613487eb1c9/file_downloaded"
+    "https://api.mendeley.com/datasets/z5x2d3mhw7/files/"
+    "049d33a5-6d4f-465a-8a65-b613487eb1c9/file_downloaded?version=1"
 )
 
 
-def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
+def test_download_and_extract_data(
+    fake_downloads, assert_demand, tmp_path, monkeypatch
+):
     """Test that the hours of each day are read from the first sheet."""
     # Each row is a day, with the load of the hours "1h" to "24h". The
     # file repeats some days of 2019 with the same values, such as 10
@@ -38,9 +41,12 @@ def test_download_and_extract_data(fake_downloads, assert_demand, tmp_path):
             [pd.DataFrame({"Date": days}), loads.astype(int)], axis=1
         ).to_excel(writer, sheet_name="Feuil3", index=False)
     fake_downloads.serve(URL, file_path)
+    headers = {"Authorization": "Bearer test-token"}
+    monkeypatch.setattr(utils.mendeley, "get_headers", lambda: headers)
 
     time_series = sonelgaz.download_and_extract_data_for_request(None, "DZA")
 
+    assert fake_downloads.requests[0][2]["headers"] == headers
     # The repeated day is kept, and removed later with the other
     # duplicated times by the cleaning of the data.
     assert time_series.index.duplicated().sum() == 24

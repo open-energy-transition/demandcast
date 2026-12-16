@@ -5,7 +5,8 @@ Description:
 
     This module retrieves the electricity demand data of Nigeria from a
     dataset on Mendeley Data, under the CC BY 4.0 license, which has a
-    single Excel file of 2016.
+    single Excel file of 2016. The download needs an application of
+    Mendeley (see utils.mendeley).
 
     The file gives the hourly national demand in MW of 2016,
     unsuppressed and suppressed. The module reads the unsuppressed
@@ -28,6 +29,7 @@ import datetime as dt
 import pandas as pd
 
 import utils.fetcher
+import utils.mendeley
 import utils.time_series
 
 
@@ -59,16 +61,15 @@ def get_available_requests(
 
 def get_url() -> str:
     """
-    Get the URL of the electricity demand data on Mendeley Data.
+    Get the URL of the electricity demand data on the Mendeley API.
 
     Returns
     -------
     str
         The URL of the electricity demand data.
     """
-    return (
-        "https://data.mendeley.com/public-files/datasets/pxvdm26rn7/files/"
-        "140d6dcc-90fb-4fa6-8e98-a91379b1ad60/file_downloaded"
+    return utils.mendeley.get_file_url(
+        "pxvdm26rn7", 2, "140d6dcc-90fb-4fa6-8e98-a91379b1ad60"
     )
 
 
@@ -95,6 +96,7 @@ def download_and_extract_data_for_request(
     dataset = utils.fetcher.fetch_dataframe(
         url,
         "excel",
+        header_params=utils.mendeley.get_headers(),
         excel_kwargs={"sheet_name": "Demand Timeseries", "skiprows": 3},
     )
 

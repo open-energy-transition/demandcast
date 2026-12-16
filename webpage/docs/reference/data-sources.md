@@ -54,7 +54,7 @@ The combination ranks the sources of a code with `definition`, `compiled`, `repu
 | `ccei` | Canadian Centre for Energy Information | 8 subdivisions of `CAN` | 2002–today | various | unknown | – | Compiled. Corrects wrong times of some provinces; no BC or Saskatchewan. |
 | `cen` | Coordinador Eléctrico Nacional (Chile) | `CHL_SEN` | 2016–2026 | 1 h | unknown | – | No data after 2026-05-13. |
 | `cenace` | Centro Nacional de Control de Energía (Mexico) | 9 subdivisions of `MEX` | 2016–today | 1 h | excluded | – | Until 2019, each area gives its generation minus its exports. |
-| `cnd` | Centro Nacional de Despacho (Panama), on Mendeley Data | `PAN_SIN` | 2016–2020 | 1 h | unknown | – | One file. |
+| `cnd` | Centro Nacional de Despacho (Panama), on Mendeley Data | `PAN_SIN` | 2016–2020 | 1 h | unknown | `MENDELEY_CLIENT_ID`, `MENDELEY_CLIENT_PASSWORD` | One file. |
 | `coes` | Comité de Operación Económica (Peru) | `PER_SEIN-2000`, `PER_SEIN` | 2000–today | 30 min | unknown | – | One entity per area of the grid, before and from 2011. |
 | `edf_sei` | EDF Systèmes Énergétiques Insulaires (Corsica) | `FRA_20R` | 2019–2024 | 1 h | unknown | – | Generation plus imports; years after 2020 are estimates. |
 | `egat` | Electricity Generating Authority of Thailand, on Zenodo | `THA` | 2023–2024 | 1 h | unknown | – | Sum of five regions. |
@@ -80,12 +80,12 @@ The combination ranks the sources of a code with `definition`, `compiled`, `repu
 | `niti` | NITI Aayog, India Climate and Energy Dashboard | 32 subdivisions of `IND` | 2017–2026 | 1 h | excluded | Files `NIT*` (Excel) | Download a year and two states at a time, behind a reCAPTCHA. |
 | `ntdc` | National Transmission & Despatch Company (Pakistan), Zenodo copy | `PAK_NTDC` | 2015–2020 | 1 h | excluded | – | Corrects the dates around midnight and the hours that slip in 2019. |
 | `occto` | Organization for Cross-regional Coordination of Transmission Operators (Japan) | 10 areas of `JPN` | 2016–today | 1 h | partial | – | Compiled. |
-| `oluwole_et_al` | Oluwole et al., on Mendeley Data (Nigeria) | `NGA` | 2016 | 1 h | unknown | – | Modelled demand without load shedding, not measured. |
+| `oluwole_et_al` | Oluwole et al., on Mendeley Data (Nigeria) | `NGA` | 2016 | 1 h | unknown | `MENDELEY_CLIENT_ID`, `MENDELEY_CLIENT_PASSWORD` | Modelled demand without load shedding, not measured. |
 | `ons` | Operador Nacional do Sistema Elétrico (Brazil) | 9 subdivisions of `BRA` | 2000–today | 1 h | excluded; included from 2023-04-29 | – | One entity per area of the North and South-East subsystems. |
 | `pgcb` | Power Grid Bangladesh | `BGD` | 2014–today | 1 h | excluded | – | One report a day: all the data takes a few hours. |
 | `pucsl` | Public Utilities Commission of Sri Lanka | `LKA` | 2023–today | 15 min | excluded; included from 2025-07-11 | – | Sum of the dispatch of the plants; up to an hour for all data. |
 | `so_ups` | System Operator of the Unified Energy System of Russia | 7 subdivisions of `RUS` | 2001–today | 1 h | unknown | – | One request a day, at least 3 seconds apart: slow. |
-| `sonelgaz` | Sonelgaz (Algeria), on Mendeley Data | `DZA_RIN` | 2008–2020 | 1 h | unknown | – | Values divided by 125/148 to get MW. |
+| `sonelgaz` | Sonelgaz (Algeria), on Mendeley Data | `DZA_RIN` | 2008–2020 | 1 h | unknown | `MENDELEY_CLIENT_ID`, `MENDELEY_CLIENT_PASSWORD` | Values divided by 125/148 to get MW. |
 | `taipower` | Taipower (Taiwan), on Zenodo | `TWN` | 2017–2022 | 10 min | unknown | – | Sum of four areas. |
 | `tepco` | Tokyo Electric Power Company | `JPN_Kantō` | 2016–2026 | 1 h | partial | – | The website refuses its monthly files (from 2025) outside Japan since 2026-10-22; OCCTO gives the same demand. |
 | `tsoc` | Transmission System Operator of Cyprus | `CYP` | 2018–today | 15 min | included | – | Only years that have ended; corrects shifted times. |

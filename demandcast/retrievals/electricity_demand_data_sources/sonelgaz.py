@@ -6,7 +6,8 @@ Description:
     This module retrieves the electricity demand data of the Société
     Nationale de l'Electricité et du Gaz (Sonelgaz) in Algeria from a
     dataset on Mendeley Data, under the CC BY 4.0 license. The data is
-    retrieved all at once, from a single Excel file.
+    retrieved all at once, from a single Excel file. The download needs
+    an application of Mendeley (see utils.mendeley).
 
     The file gives the hourly demand from 2008-01-01 to 2020-02-01, one
     row a day, with the hours ending from "1h" to "24h" in the time of
@@ -30,6 +31,7 @@ import datetime as dt
 import pandas as pd
 
 import utils.fetcher
+import utils.mendeley
 import utils.time_series
 
 
@@ -61,16 +63,15 @@ def get_available_requests(
 
 def get_url() -> str:
     """
-    Get the URL of the electricity demand data on Mendeley Data.
+    Get the URL of the electricity demand data on the Mendeley API.
 
     Returns
     -------
     str
         The URL of the electricity demand data.
     """
-    return (
-        "https://data.mendeley.com/public-files/datasets/z5x2d3mhw7/files/"
-        "049d33a5-6d4f-465a-8a65-b613487eb1c9/file_downloaded"
+    return utils.mendeley.get_file_url(
+        "z5x2d3mhw7", 1, "049d33a5-6d4f-465a-8a65-b613487eb1c9"
     )
 
 
@@ -94,7 +95,9 @@ def download_and_extract_data_for_request(
     """
     url = get_url()
 
-    dataset = utils.fetcher.fetch_dataframe(url, "excel")
+    dataset = utils.fetcher.fetch_dataframe(
+        url, "excel", header_params=utils.mendeley.get_headers()
+    )
 
     # The columns after the date are the hours ending from 1h to 24h.
     dataset = dataset.melt(

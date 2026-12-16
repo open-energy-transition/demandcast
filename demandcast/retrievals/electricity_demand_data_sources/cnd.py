@@ -6,7 +6,8 @@ Description:
     This module retrieves the electricity demand data of Panama from a
     dataset on Mendeley Data with the data of the Centro Nacional de
     Despacho (CND). The data is retrieved all at once, from the file of
-    the daily post-dispatch reports.
+    the daily post-dispatch reports. The download needs an application
+    of Mendeley (see utils.mendeley).
 
     The file gives the hourly load ("Carga Real"), generation, imports
     and exports in MW, at the start of each hour in the time of Panama,
@@ -24,6 +25,7 @@ import datetime as dt
 import pandas as pd
 
 import utils.fetcher
+import utils.mendeley
 import utils.time_series
 
 
@@ -55,14 +57,16 @@ def get_available_requests(
 
 def get_url() -> str:
     """
-    Get the URL of the electricity demand data on Mendeley Data.
+    Get the URL of the electricity demand data on the Mendeley API.
 
     Returns
     -------
     str
         The URL of the electricity demand data.
     """
-    return "https://data.mendeley.com/public-files/datasets/tcmmj4t6f4/files/1b23f797-b28e-445b-85ef-e8c773922a23/file_downloaded"
+    return utils.mendeley.get_file_url(
+        "tcmmj4t6f4", 1, "1b23f797-b28e-445b-85ef-e8c773922a23"
+    )
 
 
 def download_and_extract_data_for_request(
@@ -85,7 +89,9 @@ def download_and_extract_data_for_request(
     """
     url = get_url()
 
-    dataset = utils.fetcher.fetch_dataframe(url, "excel")
+    dataset = utils.fetcher.fetch_dataframe(
+        url, "excel", header_params=utils.mendeley.get_headers()
+    )
 
     electricity_demand_time_series = pd.Series(
         dataset["Carga Real"].values,
