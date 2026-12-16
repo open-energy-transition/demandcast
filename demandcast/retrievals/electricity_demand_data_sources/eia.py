@@ -13,6 +13,12 @@ Description:
     California (CAL), are one hour late: its values match the files of
     CAISO and its OASIS API an hour earlier.
 
+    In 2020, the demand of the region of the Northwest (NW) is about 9%
+    below that of the IEA and the sum of its balancing authorities in
+    the dataset of Ruggles et al., which agree within 1%, and from 2021
+    it is that of the IEA. The YAML file leaves out 2020 for this
+    region, whose demand comes from the IEA.
+
     The demand of the regions leaves out the solar behind the meters.
     For New England, isone.py gives the gross demand, with the estimate
     of ISO New England of this solar added.

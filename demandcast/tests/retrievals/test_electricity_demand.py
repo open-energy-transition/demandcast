@@ -233,6 +233,65 @@ def test_one_entity_with_the_code_and_the_dates(add_data_source):
     }
 
 
+def test_share_that_the_data_source_modelled(add_data_source):
+    """
+    Test that the modelled share follows its values to the combination.
+
+    The values without data, of zero and of a repeated time are left
+    out with their shares, which would otherwise move to other values.
+    """
+    times = pd.DatetimeIndex(
+        [
+            "2024-01-01 01:00",
+            "2024-01-01 02:00",
+            "2024-01-01 03:00",
+            "2024-01-01 04:00",
+            "2024-01-01 04:00",
+            "2024-01-01 05:00",
+            "2024-01-01 06:00",
+        ]
+    ).tz_localize("Europe/Paris")
+    add_data_source(
+        "modelled",
+        ["FRA"],
+        get_available_requests=lambda *_: [None],
+        download_and_extract_data_for_request=lambda *_: pd.DataFrame(
+            {
+                "Load (MW)": [
+                    100.0,
+                    float("nan"),
+                    0.0,
+                    200.0,
+                    300.0,
+                    210.0,
+                    220.0,
+                ],
+                "Modelled share": [0.25, 0.5, 0.75, 1.0, 0.1, 0.0, 0.2],
+            },
+            index=times,
+        ),
+    )
+
+    retrievals.electricity_demand.run_data_retrieval("modelled", None, None)
+
+    for file_path in (
+        utils.paths.get_electricity_demand_file(
+            "processed", "FRA", "modelled"
+        ),
+        utils.paths.get_electricity_demand_file("cleaned", "FRA", "modelled"),
+        utils.paths.get_electricity_demand_file("combined", "FRA"),
+    ):
+        saved = pd.read_parquet(file_path)
+        assert saved.index.tolist() == [
+            pd.Timestamp("2024-01-01 00:00"),
+            pd.Timestamp("2024-01-01 03:00"),
+            pd.Timestamp("2024-01-01 04:00"),
+            pd.Timestamp("2024-01-01 05:00"),
+        ]
+        assert saved["Load (MW)"].tolist() == [100.0, 200.0, 210.0, 220.0]
+        assert saved["Modelled share"].tolist() == [0.25, 1.0, 0.0, 0.2]
+
+
 def test_data_within_the_dates_of_the_entity(add_data_source):
     """
     Test that the values outside the dates of the entity are left out.

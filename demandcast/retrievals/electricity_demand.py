@@ -17,11 +17,13 @@ Description:
     as the request of the current year of the earlier retrieval, which
     ended a few days before. The processed data is saved in the folder
     of processed electricity demand, with the date when the version of
-    each value was first retrieved. It is then cleaned and saved in the
-    folder of cleaned electricity demand, with the flags of the changes
-    that need a review. Last, it is combined with the cleaned demand of
-    the other data sources of the code, in the folder of combined
-    electricity demand, which the assembly of the data reads.
+    each value was first retrieved and, for the data sources that tell
+    it, the share of each value that they modelled. It is then cleaned
+    and saved in the folder of cleaned electricity demand, with the
+    flags of the changes that need a review. Last, it is combined with
+    the cleaned demand of the other data sources of the code, in the
+    folder of combined electricity demand, which the assembly of the
+    data reads.
 
     The data can also be processed again from the raw data, without
     downloading it. A retrieval can also download only the latest
@@ -55,15 +57,16 @@ import utils.time_zones
 
 
 def _process_series(
-    time_series: pd.Series, data_source: str, retrieved: str
+    time_series: pd.Series | pd.DataFrame, data_source: str, retrieved: str
 ) -> pd.DataFrame:
     """
     Process the electricity demand of a version of a request.
 
     Parameters
     ----------
-    time_series : pandas.Series
-        The electricity demand in MW, as the data source returns it.
+    time_series : pandas.Series | pandas.DataFrame
+        The electricity demand in MW, as the data source returns it,
+        with the share of it that the source modelled if it tells it.
     data_source : str
         The data source.
     retrieved : str
@@ -73,8 +76,9 @@ def _process_series(
     -------
     pandas.DataFrame
         The demand ("Load (MW)") at the ends of the intervals in UTC,
-        without missing or zero values or duplicated times, and the date
-        of the version ("Retrieved").
+        without missing or zero values or duplicated times, the share
+        of it that the source modelled ("Modelled share"), if the source
+        tells it, and the date of the version ("Retrieved").
 
     Raises
     ------
@@ -86,13 +90,29 @@ def _process_series(
     The values are checked to be numbers, so that the data of a source
     that returns text are not saved as text.
     """
+    modelled_share = None
+    if isinstance(time_series, pd.DataFrame):
+        modelled_share = time_series[utils.columns.MODELLED_SHARE]
+        time_series = time_series["Load (MW)"]
     if not pd.api.types.is_numeric_dtype(time_series):
         raise TypeError(
             f"The data source {data_source} returned values of type "
             f"{time_series.dtype}, not numbers."
         )
-    processed = utils.time_series.clean_data(time_series, "Load (MW)")
-    return processed.to_frame().assign(Retrieved=retrieved)
+    if modelled_share is not None:
+        # Keep the shares of the values that the cleaning of the time
+        # series keeps: the first value of each time that is not missing
+        # or zero.
+        kept = (time_series.notna() & (time_series != 0)).to_numpy()
+        modelled_share = modelled_share[kept]
+        modelled_share = modelled_share[~modelled_share.index.duplicated()]
+        modelled_share = modelled_share.tz_convert("UTC").tz_localize(None)
+    processed = utils.time_series.clean_data(
+        time_series, "Load (MW)"
+    ).to_frame()
+    if modelled_share is not None:
+        processed[utils.columns.MODELLED_SHARE] = modelled_share
+    return processed.assign(Retrieved=retrieved)
 
 
 def _replay_version(
@@ -101,7 +121,7 @@ def _replay_version(
     code: str,
     request: Any,
     version: dict[str, Any],
-) -> pd.Series | None:
+) -> pd.Series | pd.DataFrame | None:
     """
     Extract the electricity demand of a version from its responses.
 
@@ -120,7 +140,7 @@ def _replay_version(
 
     Returns
     -------
-    pandas.Series | None
+    pandas.Series | pandas.DataFrame | None
         The electricity demand, as the data source returns it, or None
         if the version misses a response, has one that is not found,
         or could not be extracted when it was downloaded and still
@@ -155,7 +175,7 @@ def _replay_version(
 def _process_data(
     data_source: str,
     code: str,
-    downloaded: dict[str, pd.Series] | None = None,
+    downloaded: dict[str, pd.Series | pd.DataFrame] | None = None,
 ) -> pd.DataFrame | None:
     """
     Process the electricity demand of all the versions of the requests.
@@ -173,7 +193,7 @@ def _process_data(
         The data source.
     code : str
         The code of the country or subdivision.
-    downloaded : dict[str, pandas.Series] | None, optional
+    downloaded : dict[str, pandas.Series | pandas.DataFrame] | None
         The electricity demand of the requests just downloaded, by their
         encoding as JSON, which are the latest versions of these
         requests.
@@ -181,8 +201,10 @@ def _process_data(
     Returns
     -------
     pandas.DataFrame | None
-        The processed electricity demand ("Load (MW)") with the date of
-        its version ("Retrieved"), or None if no version has data.
+        The processed electricity demand ("Load (MW)") with the share
+        of it that the data source modelled ("Modelled share"), if the
+        source tells it, and the date of its version ("Retrieved"), or
+        None if no version has data.
     """
     retrieval_module = importlib.import_module(
         f"retrievals.electricity_demand_data_sources.{data_source}"
@@ -355,7 +377,7 @@ def _retrieve_data(
     )
     retrieved = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
     downloads: list[tuple[Any, list[dict[str, Any]], str | None]] = []
-    downloaded: dict[str, pd.Series] = {}
+    downloaded: dict[str, pd.Series | pd.DataFrame] = {}
     try:
         for index, request in enumerate(requests):
             responses: list[dict[str, Any]] = []
@@ -462,7 +484,9 @@ def _has_all_values(values: pd.Series, earlier: pd.Series) -> bool:
 
 
 def _remove_contained_versions(
-    data_source: str, code: str, downloaded: dict[str, pd.Series]
+    data_source: str,
+    code: str,
+    downloaded: dict[str, pd.Series | pd.DataFrame],
 ) -> None:
     """
     Remove the earlier versions whose data the new downloads give too.
@@ -477,7 +501,7 @@ def _remove_contained_versions(
         The data source.
     code : str
         The code of the country or subdivision.
-    downloaded : dict[str, pandas.Series]
+    downloaded : dict[str, pandas.Series | pandas.DataFrame]
         The electricity demand of the requests just downloaded, by their
         encoding as JSON.
 

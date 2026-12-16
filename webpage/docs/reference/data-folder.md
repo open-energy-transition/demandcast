@@ -73,11 +73,11 @@ All files are in `electricity_demand/` and are written by `retrieve.py` (`variab
 | `raw/<source>/manifest.json` | The requests of each code and the versions of their responses, with the dates of the first and last retrievals that got them. API keys and passwords are hidden. | `retrieve.py`, to process the data again without downloading it |
 | `raw/<source>/files/<sha256>` | Each response, named by its SHA-256 checksum, so that identical responses are stored once | `retrieve.py` |
 | `raw/manual_downloads/<prefix>*` | Files you download by hand, for the sources without an automated download (`eskom` and `niti`) | `retrieve.py` |
-| `processed/<code>_<source>.parquet` | The demand of one source for one code, in MW, at the source's resolution, in UTC, with the date each value was first retrieved | The cleaning |
+| `processed/<code>_<source>.parquet` | The demand of one source for one code, in MW, at the source's resolution, in UTC, with the date each value was first retrieved and, if the source says it, the share that the source modelled | The cleaning |
 | `cleaned/<code>_<source>.parquet` | The hourly cleaned demand | The combination, `check.py` (`check: flags`) |
 | `cleaned/<code>_<source>_removed.parquet` | The periods that the cleaning removed, with the rule that removed them | You |
 | `cleaned/<code>_<source>_flags.parquet` | The flagged periods of the cleaned demand | The combination, `check.py` |
-| `combined/<code>.parquet` | One hourly series per code from all its sources, with the source of each hour and whether it can be used for training | `assemble.py`, `check.py` |
+| `combined/<code>.parquet` | One hourly series per code from all its sources, with the source of each hour, the share of it that the source modelled, if it says it, and whether it can be used for training | `assemble.py`, `check.py` |
 | `combined/<code>_sources.parquet` | What the combination did with each source of the code | You |
 | `combined/<code>_flags.parquet` | The flagged periods of the combined series | `check.py` |
 

@@ -162,6 +162,8 @@ def _download_sample(data_source: str, code: str, result: Result) -> pd.Series:
                 "not found, maybe not published yet."
             )
             continue
+        if isinstance(time_series, pd.DataFrame):
+            time_series = time_series["Load (MW)"]
         if not time_series.empty:
             break
 

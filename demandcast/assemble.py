@@ -368,7 +368,13 @@ def _load_data_for_entity(
                 columns="Eligible"
             )
 
-        entity_frames.append(current_data)
+        # The mark of the modelled demand is not an input of the models,
+        # and is missing where the data source does not tell it.
+        entity_frames.append(
+            current_data.drop(
+                columns=utils.columns.MODELLED_SHARE, errors="ignore"
+            )
+        )
 
     if entity_frames:
         # The columns of text, such as the data source of each hour of

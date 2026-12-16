@@ -114,6 +114,29 @@ def test_best_source_gives_all_its_hours():
     assert sources.loc[1, "median_ratio"] == pytest.approx(1.01)
 
 
+def test_modelled_share_of_the_source_of_each_hour():
+    """
+    Test that each hour has the modelled share of its own data source.
+
+    The share is missing where the source does not tell it, and leaves
+    the hours eligible for training.
+    """
+    best = _hourly("2024-02-01", "2024-03-31 23:00")
+    other = _hourly("2024-01-01", "2024-03-31 23:00")
+
+    combined, _ = cleaning.combining._combine(
+        {"best": best, "other": other},
+        ["best", "other"],
+        modelled_shares={"other": other * 0 + 0.4},
+    )
+
+    from_other = combined["Source"] == "other"
+    assert from_other.sum() == 31 * 24
+    assert combined["Modelled share"][from_other].eq(0.4).all()
+    assert combined["Modelled share"][~from_other].isna().all()
+    assert combined["Eligible"].all()
+
+
 def test_source_of_a_different_quantity():
     """Test that a source that differs by more than 2% is not used."""
     best = _hourly("2024-01-01", "2024-03-31 23:00")

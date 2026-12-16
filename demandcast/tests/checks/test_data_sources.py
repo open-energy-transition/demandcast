@@ -82,6 +82,19 @@ def ons_downloads(monkeypatch, request):
     return downloads
 
 
+def test_check_data_source_with_modelled_share(ons_downloads):
+    """Test that the demand of a source that marks it is checked."""
+    demand = _hourly_demand("2025-12-31 00:00")
+    ons_downloads[2025] = pd.DataFrame(
+        {"Load (MW)": demand, "Modelled share": 0.0}
+    )
+
+    result = checks.data_sources.check_data_source("ons", 60)
+
+    assert result.status == "passed"
+    assert result.number_of_values == 48
+
+
 def test_check_data_source(ons_downloads):
     """Test that the latest request of the last entity is checked."""
     ons_downloads[2025] = _hourly_demand("2025-12-31 00:00").tz_convert(

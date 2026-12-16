@@ -580,6 +580,15 @@ reviews:
       - "2018-11-29"
     verdict: source_error
     note: Two hours of the morning near zero, without a known blackout, between hours at the usual level.
+  - data_source: iea
+    code: USA_SE
+    flag: low_value
+    periods:
+      - "2018-10-31"
+      - "2018-11-01"
+      - "2018-11-02"
+    verdict: source_error
+    note: The demand is about 2% of its usual level for 30 hours, which is that of the balancing authority AEC alone, without that of SOCO, whose reports are missing in the data of the EIA.
   - data_source: cen
     code: CHL_SEN
     flag: low_value

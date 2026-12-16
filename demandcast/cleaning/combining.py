@@ -80,6 +80,12 @@ Description:
     known only by their declared definition, which the reports of the
     errors of the models give (see ml_models.reporting).
 
+    The combined series tells how much of the demand of each hour its
+    source modelled ("Modelled share"), such as to fill the values that
+    a system operator did not report, if the source tells it. The mark
+    changes neither the combination nor whether the hour can be used for
+    training.
+
     A combined series records the fingerprint of what decided it: the
     code of the rules of the cleaning, of the flags, of their reviews
     and of the combination (RULE_FILES), the reviews of the flags, and
@@ -106,6 +112,7 @@ import pandas as pd
 import cleaning.electricity_demand
 import cleaning.flags
 import cleaning.reviews
+import utils.columns
 import utils.data_sources
 import utils.files
 import utils.paths
@@ -497,12 +504,40 @@ def _get_hours_to_fill(
     return missing[~inside | long_gap]
 
 
+def _read_modelled_shares(code: str) -> dict[str, pd.Series]:
+    """
+    Read how much of the demand of a code its data sources modelled.
+
+    Parameters
+    ----------
+    code : str
+        The code of the country or subdivision.
+
+    Returns
+    -------
+    dict[str, pandas.Series]
+        The share of the cleaned electricity demand of each hour that
+        the data source modelled, of each data source that tells it.
+    """
+    shares = {}
+    for data_source in utils.data_sources.get_data_sources_of(code):
+        file_path = utils.paths.get_electricity_demand_file(
+            "cleaned", code, data_source
+        )
+        if os.path.exists(file_path):
+            cleaned = pd.read_parquet(file_path)
+            if utils.columns.MODELLED_SHARE in cleaned:
+                shares[data_source] = cleaned[utils.columns.MODELLED_SHARE]
+    return shares
+
+
 def _combine(
     cleaned: dict[str, pd.Series],
     ranked: list[str],
     errors: dict[str, pd.Series] | None = None,
     net_demand: dict[str, pd.DatetimeIndex] | None = None,
     definitions: dict[str, pd.Series] | None = None,
+    modelled_shares: dict[str, pd.Series] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Combine the electricity demand of the ranked data sources.
@@ -523,16 +558,20 @@ def _combine(
     definitions : dict[str, pandas.Series] | None, optional
         What the demand of each hour of each data source counts of the
         embedded generation, by hour.
+    modelled_shares : dict[str, pandas.Series] | None, optional
+        The share of the demand of each hour that each data source
+        modelled, of the data sources that tell it.
 
     Returns
     -------
     tuple[pandas.DataFrame, pandas.DataFrame]
         The combined electricity demand ("Load (MW)"), the data source
         of each hour ("Source"), what its demand counts of the embedded
-        generation ("Definition", empty if not given), whether it can
-        be used for training ("Eligible") and why not ("Exclusion":
-        "reviewed error" or "net demand", empty if it can), and the
-        table of the sources.
+        generation ("Definition", empty if not given), the share of it
+        that the data source modelled ("Modelled share", missing if not
+        given), whether it can be used for training ("Eligible") and why
+        not ("Exclusion": "reviewed error" or "net demand", empty if it
+        can), and the table of the sources.
     """
     # The data sources from the best, and then their errors.
     entries = [
@@ -547,6 +586,7 @@ def _combine(
     combined = pd.Series(dtype="float64")
     sources = pd.Series(dtype="string")
     hour_definitions = pd.Series(dtype="string")
+    hour_modelled_shares = pd.Series(dtype="float64")
     exclusions = pd.Series(dtype="string")
     rows = []
     for rank, (data_source, values, are_errors) in enumerate(entries, start=1):
@@ -583,6 +623,14 @@ def _combine(
                     ),
                 ]
             ).sort_index()
+            hour_modelled_shares = pd.concat(
+                [
+                    hour_modelled_shares,
+                    (modelled_shares or {})
+                    .get(data_source, pd.Series(dtype="float64"))
+                    .reindex(used),
+                ]
+            ).sort_index()
             exclusion = pd.Series("", index=used, dtype="string")
             if are_errors:
                 exclusion[:] = "reviewed error"
@@ -609,6 +657,7 @@ def _combine(
             "Load (MW)": combined,
             "Source": sources,
             "Definition": hour_definitions,
+            utils.columns.MODELLED_SHARE: hour_modelled_shares,
             "Eligible": exclusions == "",
             "Exclusion": exclusions,
         }
@@ -836,7 +885,8 @@ def combine_data(code: str) -> pd.DataFrame | None:
     pandas.DataFrame | None
         The hourly electricity demand in MW ("Load (MW)"), its data
         source ("Source"), what its demand counts of the embedded
-        generation ("Definition"), whether it can be used for training
+        generation ("Definition"), the share of it that its source
+        modelled ("Modelled share"), whether it can be used for training
         ("Eligible") and why not ("Exclusion"), at the ends of the hours
         in UTC, or None if no data source has cleaned data of the code.
 
@@ -895,7 +945,12 @@ def combine_data(code: str) -> pd.DataFrame | None:
         for data_source, values in cleaned.items()
     }
     combined, sources = _combine(
-        sound, ranked, errors, net_demand, definitions
+        sound,
+        ranked,
+        errors,
+        net_demand,
+        definitions,
+        _read_modelled_shares(code),
     )
 
     file_path = utils.paths.get_electricity_demand_file("combined", code)
