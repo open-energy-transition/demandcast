@@ -64,6 +64,8 @@ EPIAS_USERNAME=<your_username>
 EPIAS_PASSWORD=<your_password>
 ISONE_USERNAME=<your_username>
 ISONE_PASSWORD=<your_password>
+MENDELEY_CLIENT_ID=<your_application_id>
+MENDELEY_CLIENT_PASSWORD=<your_application_secret>
 ZENODO_API_KEY=<your_key>
 SANDBOX_ZENODO_API_KEY=<your_key>
 ```
@@ -78,6 +80,7 @@ Put any comment on its own line, starting with `#`: Docker's `--env-file` would 
 | `EIA_API_KEY` | The `eia` data source | [EIA Open Data](https://www.eia.gov/opendata/) (free) |
 | `EPIAS_USERNAME`, `EPIAS_PASSWORD` | The `epias` data source | A free account on [EPİAŞ Transparency](https://seffaflik.epias.com.tr/) |
 | `ISONE_USERNAME`, `ISONE_PASSWORD` | The `isone` data source | A free [ISO Express](https://www.iso-ne.com/isoexpress/) account |
+| `MENDELEY_CLIENT_ID`, `MENDELEY_CLIENT_PASSWORD` | The `cnd`, `oluwole_et_al` and `sonelgaz` data sources | The ID and secret of an application, [registered for free](https://dev.mendeley.com/reference/topics/application_registration.html) with a Mendeley account |
 | `ZENODO_API_KEY`, `SANDBOX_ZENODO_API_KEY` | [Publishing a release](../guides/publish.md) | Your Zenodo account settings |
 
 A script that needs a missing key stops with an error that names the variable. Keys already set in your shell take priority over the `.env` file.

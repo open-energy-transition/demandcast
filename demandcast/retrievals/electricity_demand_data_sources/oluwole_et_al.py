@@ -3,10 +3,10 @@ License: AGPL-3.0.
 
 Description:
 
-    This module reads the electricity demand data of Nigeria from a
+    This module retrieves the electricity demand data of Nigeria from a
     dataset on Mendeley Data, under the CC BY 4.0 license, which has a
-    single Excel file of 2016. The file is downloaded manually, since
-    the website refuses automated downloads of its files.
+    single Excel file of 2016. The download needs an application of
+    Mendeley (see utils.mendeley).
 
     The file gives the hourly national demand in MW of 2016,
     unsuppressed and suppressed. The module reads the unsuppressed
@@ -29,6 +29,7 @@ import datetime as dt
 import pandas as pd
 
 import utils.fetcher
+import utils.mendeley
 import utils.time_series
 
 
@@ -38,8 +39,8 @@ def get_available_requests(
     """
     Get the available requests.
 
-    The data is read at once from the file downloaded manually, so there
-    is a single request, without parameters.
+    The data is retrieved all at once, so there is a single request,
+    without parameters.
 
     Parameters
     ----------
@@ -60,21 +61,23 @@ def get_available_requests(
 
 def get_url() -> str:
     """
-    Get the URL of the page of the dataset on Mendeley Data.
+    Get the URL of the electricity demand data on the Mendeley API.
 
     Returns
     -------
     str
-        The URL of the page, from which the file is downloaded.
+        The URL of the electricity demand data.
     """
-    return "https://data.mendeley.com/datasets/pxvdm26rn7/2"
+    return utils.mendeley.get_file_url(
+        "pxvdm26rn7", 2, "140d6dcc-90fb-4fa6-8e98-a91379b1ad60"
+    )
 
 
 def download_and_extract_data_for_request(
     request: None, code: str
 ) -> pd.Series:
     """
-    Extract electricity demand data from the file downloaded manually.
+    Download and extract electricity demand data.
 
     Parameters
     ----------
@@ -88,13 +91,13 @@ def download_and_extract_data_for_request(
     electricity_demand_time_series : pandas.Series
         The electricity demand time series in MW.
     """
-    dataset = utils.fetcher.read_manual_files(
-        data_source_name="Oluwole et al.",
-        url=get_url(),
-        prefix="OLU",
-        read_file=lambda file_path: pd.read_excel(
-            file_path, sheet_name="Demand Timeseries", skiprows=3
-        ),
+    url = get_url()
+
+    dataset = utils.fetcher.fetch_dataframe(
+        url,
+        "excel",
+        header_params=utils.mendeley.get_headers(),
+        excel_kwargs={"sheet_name": "Demand Timeseries", "skiprows": 3},
     )
 
     electricity_demand_time_series = pd.Series(

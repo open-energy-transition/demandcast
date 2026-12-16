@@ -4,18 +4,25 @@ License: AGPL-3.0.
 Description:
 
     Tests for the retrieval of electricity demand data from Oluwole et
-    al., from a manually downloaded file.
+    al.
 """
 
 import pandas as pd
-import pytest
 
+import utils.mendeley
 from retrievals.electricity_demand_data_sources import oluwole_et_al
 
+URL = (
+    "https://api.mendeley.com/datasets/pxvdm26rn7/files/"
+    "140d6dcc-90fb-4fa6-8e98-a91379b1ad60/file_downloaded?version=2"
+)
 
-def test_download_and_extract_data(manual_downloads_folder, assert_demand):
+
+def test_download_and_extract_data(
+    fake_downloads, assert_demand, tmp_path, monkeypatch
+):
     """Test that the unsuppressed demand is read on whole hours."""
-    file_path = manual_downloads_folder / "OLU_Nigeria demand.xlsx"
+    file_path = tmp_path / "Nigeria demand.xlsx"
     with pd.ExcelWriter(file_path) as writer:
         pd.DataFrame([["Demand Timeseries"], [None], [None]]).to_excel(
             writer, sheet_name="Demand Timeseries", header=False, index=False
@@ -38,11 +45,15 @@ def test_download_and_extract_data(manual_downloads_folder, assert_demand):
         ).to_excel(
             writer, sheet_name="Demand Timeseries", startrow=3, index=False
         )
+    fake_downloads.serve(URL, file_path)
+    headers = {"Authorization": "Bearer test-token"}
+    monkeypatch.setattr(utils.mendeley, "get_headers", lambda: headers)
 
     time_series = oluwole_et_al.download_and_extract_data_for_request(
         None, "NGA"
     )
 
+    assert fake_downloads.requests[0][2]["headers"] == headers
     # From April, the times of the file are 1 or 2 ms before the start
     # of the hours. They are rounded, and move one hour later to mark
     # the ends of the hours, in Lagos (UTC+1).
@@ -55,10 +66,3 @@ def test_download_and_extract_data(manual_downloads_folder, assert_demand):
             "2016-12-31 23:00": 5100.125,
         },
     )
-
-
-@pytest.mark.usefixtures("manual_downloads_folder")
-def test_download_and_extract_data_without_files():
-    """Test that the error says where to put the downloaded file."""
-    with pytest.raises(FileNotFoundError, match="named starting with 'OLU'"):
-        oluwole_et_al.download_and_extract_data_for_request(None, "NGA")

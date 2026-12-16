@@ -3,19 +3,25 @@ License: AGPL-3.0.
 
 Description:
 
-    Tests for the retrieval of electricity demand data from CND, from
-    a manually downloaded file.
+    Tests for the retrieval of electricity demand data from CND.
 """
 
 import pandas as pd
-import pytest
 
+import utils.mendeley
 from retrievals.electricity_demand_data_sources import cnd
 
+URL = (
+    "https://api.mendeley.com/datasets/tcmmj4t6f4/files/"
+    "1b23f797-b28e-445b-85ef-e8c773922a23/file_downloaded?version=1"
+)
 
-def test_download_and_extract_data(manual_downloads_folder, assert_demand):
+
+def test_download_and_extract_data(
+    fake_downloads, assert_demand, tmp_path, monkeypatch
+):
     """Test that the real load of the post-dispatch report is read."""
-    file_path = manual_downloads_folder / "CND_Post-dispatch.xlsx"
+    file_path = tmp_path / "file_downloaded.xlsx"
     pd.DataFrame(
         {
             "Fecha Hora": pd.to_datetime(
@@ -29,9 +35,13 @@ def test_download_and_extract_data(manual_downloads_folder, assert_demand):
             "Generación": [990.0, 970.5, 1300.25],
         }
     ).to_excel(file_path, sheet_name="Post-dispatch Query", index=False)
+    fake_downloads.serve(URL, file_path)
+    headers = {"Authorization": "Bearer test-token"}
+    monkeypatch.setattr(utils.mendeley, "get_headers", lambda: headers)
 
     time_series = cnd.download_and_extract_data_for_request(None, "PAN")
 
+    assert fake_downloads.requests[0][2]["headers"] == headers
     # The times are the starts of the hours: the first hour of each
     # week ("Hora (sem.)") starts at 00:00. They move one hour later to
     # mark their ends, at 01:00 in Panama (UTC-5), 06:00 in UTC.
@@ -44,10 +54,3 @@ def test_download_and_extract_data(manual_downloads_folder, assert_demand):
             "2020-08-01 05:00": 1200.125,
         },
     )
-
-
-@pytest.mark.usefixtures("manual_downloads_folder")
-def test_download_and_extract_data_without_files():
-    """Test that the error says where to put the downloaded file."""
-    with pytest.raises(FileNotFoundError, match="named starting with 'CND'"):
-        cnd.download_and_extract_data_for_request(None, "PAN_SIN")

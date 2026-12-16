@@ -107,7 +107,8 @@ Set keys and accounts in `demandcast/.env`, as [Install](../getting-started/inst
 
 - `CDS_API_KEY`: `gridded_weather` and `temperature`, except past years with `reanalysis_source: arco`;
 - `EMBER_API_KEY`: `annual_electricity_demand_per_capita`;
-- `ENTSOE_API_KEY`, `EIA_API_KEY`, `EPIAS_USERNAME` and `EPIAS_PASSWORD`, `ISONE_USERNAME` and `ISONE_PASSWORD`: the data sources `entsoe`, `eia`, `epias` and `isone`.
+- `ENTSOE_API_KEY`, `EIA_API_KEY`, `EPIAS_USERNAME` and `EPIAS_PASSWORD`, `ISONE_USERNAME` and `ISONE_PASSWORD`: the data sources `entsoe`, `eia`, `epias` and `isone`;
+- `MENDELEY_CLIENT_ID` and `MENDELEY_CLIENT_PASSWORD`: the data sources `cnd`, `oluwole_et_al` and `sonelgaz`.
 
 The values of every environment variable whose name ends in `_API_KEY` or `_PASSWORD` are replaced by `***` in errors, logs and saved raw data.
 

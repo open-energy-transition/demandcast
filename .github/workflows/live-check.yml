@@ -68,6 +68,8 @@ jobs:
           EPIAS_PASSWORD: ${{ secrets.EPIAS_PASSWORD }}
           ISONE_USERNAME: ${{ secrets.ISONE_USERNAME }}
           ISONE_PASSWORD: ${{ secrets.ISONE_PASSWORD }}
+          MENDELEY_CLIENT_ID: ${{ secrets.MENDELEY_CLIENT_ID }}
+          MENDELEY_CLIENT_PASSWORD: ${{ secrets.MENDELEY_CLIENT_PASSWORD }}
         run: uv run --locked check.py --config config/check_data_sources_config.yaml
 
       - name: "Write the summary"
