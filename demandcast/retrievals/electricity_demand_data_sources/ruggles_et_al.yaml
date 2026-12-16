@@ -1,0 +1,107 @@
+licence:
+  redistribute: true
+  terms: CC BY 4.0 license. Use for any purpose with attribution.
+  url: https://github.com/truggles/EIA_Cleaned_Hourly_Electricity_Demand_Data
+compiled: true
+republishes:
+  - eia
+definition:
+  - start_date: 2015-07-01
+    quantity: demand of the balancing authorities (EIA-930), cleaned by the authors
+    embedded_generation: excluded
+    network_losses: included
+    storage_charging: unknown
+    power_plant_use: unknown
+    note: The authors clean the demand of the EIA-930, so it has the definition of the EIA. They model the values that are missing or anomalous, whose share of the demand of each hour the data gives.
+entities:
+  - subdivision_name: California
+    subdivision_code: CAL
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/Los_Angeles
+  - subdivision_name: Carolinas
+    subdivision_code: CAR
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/New_York
+  - subdivision_name: Central
+    subdivision_code: CENT
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/Chicago
+  - subdivision_name: Florida
+    subdivision_code: FLA
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/New_York
+  - subdivision_name: Mid-Atlantic
+    subdivision_code: MIDA
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/New_York
+  - subdivision_name: Midwest
+    subdivision_code: MIDW
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/Chicago
+  - subdivision_name: New England
+    subdivision_code: NE
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/New_York
+  - subdivision_name: New York
+    subdivision_code: NY
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/New_York
+  - subdivision_name: Northwest
+    subdivision_code: NW
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/Los_Angeles
+  - subdivision_name: Southeast
+    subdivision_code: SE
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/New_York
+  - subdivision_name: Southwest
+    subdivision_code: SW
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/Phoenix
+  - subdivision_name: Tennessee
+    subdivision_code: TEN
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/Chicago
+  - subdivision_name: Texas
+    subdivision_code: TEX
+    country_name: United States
+    country_code: USA
+    start_date: 2015-07-01
+    end_date: 2020-07-01
+    time_zone: America/Chicago

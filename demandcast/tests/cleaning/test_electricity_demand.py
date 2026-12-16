@@ -524,3 +524,33 @@ def test_rule_files_exist():
         for file_path in cleaning.electricity_demand.RULE_FILES
         if os.path.isfile(file_path)
     } == {"electricity_demand.py", "flags.py"}
+
+
+def test_modelled_share_of_the_hours():
+    """
+    Test that the modelled share of an hour is weighted by the demand.
+
+    The share of the removed values does not count.
+    """
+    times = pd.date_range(
+        "2024-01-01 00:30", periods=6, freq="30min", name="Time (UTC)"
+    )
+    file_path = utils.paths.get_electricity_demand_file(
+        "processed", "FRA", "test"
+    )
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
+    pd.DataFrame(
+        {
+            "Load (MW)": [100.0, 300.0, 200.0, -5.0, 200.0, 200.0],
+            "Modelled share": [0.0, 1.0, 0.5, 1.0, 0.0, 0.0],
+        },
+        index=times,
+    ).to_parquet(file_path)
+
+    cleaning.electricity_demand.clean_data("FRA", "test")
+
+    cleaned = pd.read_parquet(
+        utils.paths.get_electricity_demand_file("cleaned", "FRA", "test")
+    )
+    assert cleaned["Load (MW)"].tolist() == [200.0, 200.0, 200.0]
+    assert cleaned["Modelled share"].tolist() == [0.75, 0.5, 0.0]

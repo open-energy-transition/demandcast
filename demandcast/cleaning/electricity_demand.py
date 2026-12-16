@@ -73,6 +73,10 @@ Description:
     in UTC, is shared between the two hours. The removed values are
     saved next to the cleaned data, as the periods of each rule.
 
+    The share of the demand that the data source modelled, if it tells
+    it, is averaged in each hour too, weighted by the demand. It marks
+    the modelled values, which no rule removes for being modelled.
+
     The cleaned data records the fingerprint of the code of the rules of
     the cleaning and of the flags of a data source (RULE_FILES), so that
     the combination can clean and flag again the data cleaned with other
@@ -86,6 +90,7 @@ import os
 import numpy as np
 import pandas as pd
 
+import utils.columns
 import utils.files
 import utils.paths
 import utils.time_zones
@@ -779,9 +784,10 @@ def clean_data(code: str, data_source: str) -> pd.Series:
         The hourly electricity demand in MW, at the ends of the hours in
         UTC.
     """
-    processed = pd.read_parquet(
+    processed_frame = pd.read_parquet(
         utils.paths.get_electricity_demand_file("processed", code, data_source)
-    )["Load (MW)"].sort_index()
+    ).sort_index()
+    processed = processed_frame["Load (MW)"]
     resolutions = _get_resolutions(processed)
     durations = _get_durations(processed, resolutions)
     step = resolutions.max() if len(processed) else pd.Timedelta(hours=1)
@@ -819,6 +825,14 @@ def clean_data(code: str, data_source: str) -> pd.Series:
     )
     os.makedirs(os.path.dirname(file_path), exist_ok=True)
     cleaned_frame = cleaned.to_frame()
+    if utils.columns.MODELLED_SHARE in processed_frame:
+        modelled = _resample_hourly(
+            (processed * processed_frame[utils.columns.MODELLED_SHARE])[
+                removed == ""
+            ].dropna(),
+            durations,
+        )["Load (MW)"]
+        cleaned_frame[utils.columns.MODELLED_SHARE] = modelled / cleaned
     cleaned_frame.attrs[FINGERPRINT_KEY] = get_fingerprint()
     with utils.files.writing(file_path) as temporary_path:
         cleaned_frame.to_parquet(temporary_path)

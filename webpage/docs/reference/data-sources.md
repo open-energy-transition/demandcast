@@ -1,6 +1,6 @@
 # Data sources
 
-DemandCast retrieves hourly electricity demand from 47 [data sources](../concepts/glossary.md#data-source). This page lists each one and explains the YAML file that describes it.
+DemandCast retrieves hourly electricity demand from 48 [data sources](../concepts/glossary.md#data-source). This page lists each one and explains the YAML file that describes it.
 
 ## Files of a data source
 
@@ -58,7 +58,7 @@ The combination ranks the sources of a code with `definition`, `compiled`, `repu
 | `coes` | Comité de Operación Económica (Peru) | `PER_SEIN-2000`, `PER_SEIN` | 2000–today | 30 min | unknown | – | One entity per area of the grid, before and from 2011. |
 | `edf_sei` | EDF Systèmes Énergétiques Insulaires (Corsica) | `FRA_20R` | 2019–2024 | 1 h | unknown | – | Generation plus imports; years after 2020 are estimates. |
 | `egat` | Electricity Generating Authority of Thailand, on Zenodo | `THA` | 2023–2024 | 1 h | unknown | – | Sum of five regions. |
-| `eia` | US Energy Information Administration | 13 regions of `USA` | 2020–today | 1 h | excluded | `EIA_API_KEY` | Compiled. Corrects the one-hour delay of CAISO in `USA_CAL` (2022-06-16 to 2025-12-02). |
+| `eia` | US Energy Information Administration | 13 regions of `USA` | 2020–today | 1 h | excluded | `EIA_API_KEY` | Compiled. Corrects the one-hour delay of CAISO in `USA_CAL` (2022-06-16 to 2025-12-02). `USA_NW` starts in 2021, as its demand of 2020 is about 9% too low. |
 | `ema` | Energy Market Authority (Singapore) | `SGP` | 2014–today | 30 min | included | – | Weekly files: several years take up to 10 minutes. |
 | `emi` | Electricity Market Information (New Zealand) | `NZL` | 2005–2020 | 30 min | unknown | – | From 2020-12-22 the IEA gives the two islands. |
 | `entsoe` | European Network of Transmission System Operators for Electricity | 30 countries and 9 subdivisions (38 countries in all) | 2014–today | 15 min to 1 h | unknown | `ENTSOE_API_KEY` | Compiled. Corrects wrong times of Bulgaria, Northern Ireland and Ukraine. |
@@ -84,6 +84,7 @@ The combination ranks the sources of a code with `definition`, `compiled`, `repu
 | `ons` | Operador Nacional do Sistema Elétrico (Brazil) | 9 subdivisions of `BRA` | 2000–today | 1 h | excluded; included from 2023-04-29 | – | One entity per area of the North and South-East subsystems. |
 | `pgcb` | Power Grid Bangladesh | `BGD` | 2014–today | 1 h | excluded | – | One report a day: all the data takes a few hours. |
 | `pucsl` | Public Utilities Commission of Sri Lanka | `LKA` | 2023–today | 15 min | excluded; included from 2025-07-11 | – | Sum of the dispatch of the plants; up to an hour for all data. |
+| `ruggles_et_al` | Ruggles et al., on GitHub (EIA data) | 13 regions of `USA` | 2015–2020 | 1 h | excluded | – | Compiled; republishes `eia`. The authors model the missing and anomalous values, which `Modelled share` marks. Corrects the one-hour delay of CAISO in `USA_CAL` until 2016-09-12. |
 | `so_ups` | System Operator of the Unified Energy System of Russia | 7 subdivisions of `RUS` | 2001–today | 1 h | unknown | – | One request a day, at least 3 seconds apart: slow. |
 | `sonelgaz` | Sonelgaz (Algeria), on Mendeley Data | `DZA_RIN` | 2008–2020 | 1 h | unknown | `MENDELEY_CLIENT_ID`, `MENDELEY_CLIENT_PASSWORD` | Values divided by 125/148 to get MW. |
 | `taipower` | Taipower (Taiwan), on Zenodo | `TWN` | 2017–2022 | 10 min | unknown | – | Sum of four areas. |

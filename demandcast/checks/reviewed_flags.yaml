@@ -780,3 +780,12 @@ reviews:
     flag: low_value
     verdict: source_error
     note: Hours far below the usual load of the small state, mostly at night and alone, between hours at the usual level, without a known blackout.
+  - data_source: iea
+    code: USA_SE
+    flag: low_value
+    periods:
+      - "2018-10-31"
+      - "2018-11-01"
+      - "2018-11-02"
+    verdict: source_error
+    note: The demand is about 2% of its usual level for 30 hours, which is that of the balancing authority AEC alone, without that of SOCO, whose reports are missing in the data of the EIA.

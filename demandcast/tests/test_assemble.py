@@ -235,7 +235,8 @@ def test_load_data_for_entity(tmp_path):
     The half hours are averaged into the hours they end, the values that
     are not positive and the hours that cannot be used for training are
     dropped, the columns of text are left out, and the times are in
-    nanoseconds.
+    nanoseconds. The mark of the modelled demand is left out, and the
+    hours whose data source does not tell it are kept.
     """
     times = pd.DatetimeIndex(
         [
@@ -252,6 +253,7 @@ def test_load_data_for_entity(tmp_path):
         {
             "Load (MW)": [100.0, 200.0, -5.0, 300.0, 400.0],
             "Source": pd.array(["a", "a", "a", "b", "b"], dtype="string"),
+            "Modelled share": [0.5, 0.0, 0.0, np.nan, np.nan],
             "Eligible": [True, True, True, True, False],
         },
         index=times,

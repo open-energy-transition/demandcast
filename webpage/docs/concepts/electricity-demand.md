@@ -40,6 +40,7 @@ An older version whose values a new download repeats unchanged is removed from t
 |---|---|
 | `Time (UTC)` (index) | End of the interval, UTC without time zone |
 | `Load (MW)` | Average demand over the interval |
+| `Modelled share` | The share of the demand, from 0 to 1, that the source modelled instead of measuring it, such as to fill missing values; only if the source says it |
 | `Retrieved` | When the version of this value was first retrieved, such as `2026-10-19T13:09:10Z` |
 
 ## Gross and net demand
@@ -204,6 +205,8 @@ The combined series keeps all its hours and marks which can train the models.
 
 Hours whose definition is `excluded`, `unknown` or `partial` stay eligible. Most system operators measure the demand on their transmission network, and in most countries embedded generation is too small to change the shape of the demand. Where it does, the midday dip flag finds it as it grows, and its review makes the season net demand. Generation already left out in the first years of a series, as in California, is known only from the `Definition` column.
 
+Hours that a source modelled stay eligible too: the `Modelled share` column only marks them. It is empty for a source that does not say which values it modelled, also if it modelled all of them, such as `wu_et_al`.
+
 `assemble.py` leaves out the hours that are not eligible before it checks the coverage of each year, and logs how many it left out (see the [assembly guide](../guides/assemble.md)).
 
 ### Combined files
@@ -216,6 +219,7 @@ Hours whose definition is `excluded`, `unknown` or `partial` stay eligible. Most
 | `Load (MW)` | Average demand of the hour |
 | `Source` | The data source of the hour |
 | `Definition` | The `embedded_generation` of the source's definition on the local day of the hour |
+| `Modelled share` | The share of the demand, from 0 to 1, that the source modelled instead of measuring it, such as to fill missing values; empty if the source does not say |
 | `Eligible` | Whether the hour can train the models (true/false) |
 | `Exclusion` | Why not: `reviewed error`, `net demand`, or empty |
 
