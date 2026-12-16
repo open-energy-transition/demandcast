@@ -1,9 +1,9 @@
 # Checks the electricity demand data sources over the network every week,
 # and keeps one issue open with the data sources that fail two checks in a
 # row. It also runs the tests that need network access, which the other
-# runs of the tests leave out. The API keys and the accounts of EPIAS and ISO New England are
-# secrets of the environment live-checks, which only the main branch can
-# use. The keys belong to the account esmtools@openenergytransition.org.
+# runs of the tests leave out. The API keys, the accounts of EPIAS and ISO
+# New England and the application of Mendeley are secrets of the
+# environment live-checks, which only the main branch can use. The keys belong to the account esmtools@openenergytransition.org.
 
 name: Live check
 
