@@ -29,6 +29,7 @@ import datetime as dt
 
 import pandas as pd
 
+import utils.columns
 import utils.fetcher
 import utils.time_series
 
@@ -109,7 +110,7 @@ def get_url() -> str:
 
 def download_and_extract_data_for_request(
     request: None, code: str
-) -> pd.Series:
+) -> pd.DataFrame:
     """
     Download and extract electricity demand data.
 
@@ -122,8 +123,10 @@ def download_and_extract_data_for_request(
 
     Returns
     -------
-    electricity_demand_time_series : pandas.Series
-        The electricity demand time series in MW.
+    electricity_demand_time_series : pandas.DataFrame
+        The electricity demand time series in MW ("Load (MW)"), and the
+        share of it that the authors modelled ("Modelled share"), which
+        is 1 in all the hours.
 
     Raises
     ------
@@ -155,11 +158,20 @@ def download_and_extract_data_for_request(
     starts = pd.Timestamp("2018-01-01") + pd.to_timedelta(
         dataset.iloc[:, 0] - 1, unit="h"
     )
-    return utils.time_series.localize_interval_starts(
-        pd.Series(
-            dataset.iloc[:, column].to_numpy(dtype="float64"),
-            index=pd.DatetimeIndex(starts),
-        ),
-        "Asia/Shanghai",
-        pd.Timedelta(hours=1),
+    electricity_demand_time_series = (
+        utils.time_series.localize_interval_starts(
+            pd.Series(
+                dataset.iloc[:, column].to_numpy(dtype="float64"),
+                index=pd.DatetimeIndex(starts),
+            ),
+            "Asia/Shanghai",
+            pd.Timedelta(hours=1),
+        )
+    )
+
+    return pd.DataFrame(
+        {
+            "Load (MW)": electricity_demand_time_series,
+            utils.columns.MODELLED_SHARE: 1.0,
+        }
     )

@@ -21,7 +21,11 @@ URL = (
 def test_download_and_extract_data(
     fake_downloads, assert_demand, tmp_path, monkeypatch
 ):
-    """Test that the unsuppressed demand is read on whole hours."""
+    """
+    Test that the unsuppressed demand is read on whole hours.
+
+    All of it is marked as modelled.
+    """
     file_path = tmp_path / "Nigeria demand.xlsx"
     with pd.ExcelWriter(file_path) as writer:
         pd.DataFrame([["Demand Timeseries"], [None], [None]]).to_excel(
@@ -49,16 +53,14 @@ def test_download_and_extract_data(
     headers = {"Authorization": "Bearer test-token"}
     monkeypatch.setattr(utils.mendeley, "get_headers", lambda: headers)
 
-    time_series = oluwole_et_al.download_and_extract_data_for_request(
-        None, "NGA"
-    )
+    dataset = oluwole_et_al.download_and_extract_data_for_request(None, "NGA")
 
     assert fake_downloads.requests[0][2]["headers"] == headers
     # From April, the times of the file are 1 or 2 ms before the start
     # of the hours. They are rounded, and move one hour later to mark
     # the ends of the hours, in Lagos (UTC+1).
     assert_demand(
-        time_series,
+        dataset["Load (MW)"],
         "Africa/Lagos",
         {
             "2016-01-01 00:00": 4600.5,
@@ -66,3 +68,4 @@ def test_download_and_extract_data(
             "2016-12-31 23:00": 5100.125,
         },
     )
+    assert dataset["Modelled share"].tolist() == [1, 1, 1]
